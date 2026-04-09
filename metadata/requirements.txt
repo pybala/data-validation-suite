@@ -1,0 +1,5 @@
+# PostgreSQL driver
+psycopg2-binary==2.9.10
+
+# Optional: for flexible timestamp parsing in metadata_writer._parse_timestamp
+python-dateutil==2.9.0

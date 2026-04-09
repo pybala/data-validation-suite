@@ -1,0 +1,26 @@
+# =============================================================================
+# Dockerfile.postgres
+# -------------------
+# Custom PostgreSQL image for local development of the validation metadata store.
+#
+# Build & run via docker-compose (see docker-compose.yml).
+#
+# The init script pg_setup.sql is automatically executed on first container
+# startup, creating the three validation metadata tables.
+#
+# Port: 5433 (avoids conflicts with the default Postgres port 5432
+#             and the common pgBouncer port 6432)
+# =============================================================================
+
+FROM postgres:16-alpine
+
+# Use a non-standard port inside the container to avoid conflicts
+# with any default Postgres (5432) or pgBouncer (6432) instances.
+ENV PGPORT=5433
+
+# Copy the DDL init script — Postgres runs *.sql files in /docker-entrypoint-initdb.d/
+# alphabetically on the very first startup (when the data directory is empty).
+COPY pg_setup.sql /docker-entrypoint-initdb.d/01_pg_setup.sql
+
+# Expose the custom Postgres port
+EXPOSE 5433

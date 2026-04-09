@@ -1,0 +1,251 @@
+# =============================================================================
+# validation_config.yaml
+# Cross-DB Validation: BigQuery ↔ Snowflake
+# Source : data-test-automation-489413.raw_file_loads.generic_file_load_test
+# Target : TEST_DB.TEST_DEV.TEST_GENERIC_SIMPLE_CSV
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Source — BigQuery
+# ---------------------------------------------------------------------------
+source_type:    bigquery
+source_project: data-test-automation-489413
+source_dataset: raw_file_loads
+source_table:   generic_file_load_test
+
+# ---------------------------------------------------------------------------
+# Target — Snowflake
+# ---------------------------------------------------------------------------
+target_type:     snowflake
+target_database: TEST_DB
+target_schema:   TEST_DEV
+target_table:    TEST_GENERIC_SIMPLE_CSV
+
+# ---------------------------------------------------------------------------
+# Primary key(s)
+# ---------------------------------------------------------------------------
+primary_keys:
+  - id
+
+# ---------------------------------------------------------------------------
+# Sampling
+# ---------------------------------------------------------------------------
+random_sample_size: 50
+stratified_column: category
+stratified_sample_size: 20
+
+# ---------------------------------------------------------------------------
+# Validation toggles
+# ---------------------------------------------------------------------------
+validation_layers:
+  # Schema & Metadata
+  schema_validation: true
+  datatype_validation: false          # BQ/SF type names differ; skip strict dtype check
+
+  # Row Count & Volume
+  row_count_validation: true
+  filtered_row_count_validation: true
+  partition_row_count_validation: false  # no partition on this table
+  duplicate_row_validation: true
+
+  # Primary Key
+  primary_key_uniqueness_source: true
+  primary_key_uniqueness_target: true
+  primary_key_null_check: true
+  primary_key_match_between_systems: true
+
+  # Delta Detection
+  source_minus_target: true
+  target_minus_source: true
+  symmetric_difference: true
+  missing_row_detection: true
+
+  # Aggregates
+  aggregate_validation: true
+  grouped_aggregate_validation: true
+  conditional_aggregate_validation: true
+
+  # Hash Validation
+  table_hash_validation: true
+  column_hash_validation: true
+  partition_hash_validation: false      # no partition
+
+  # Row-Level Comparison
+  full_outer_join_mismatch: true
+  column_value_mismatch_count: true
+  row_level_diff_sample: true
+
+  # Sampling
+  random_sampling_validation: true
+  stratified_sampling: true
+
+  # Distribution & Statistics
+  column_distribution_validation: true
+  percentile_validation: true
+  histogram_validation: true
+
+  # Null & Data Quality
+  null_validation: true
+  null_ratio_validation: true
+  empty_string_validation: true
+
+  # Range & Numeric Rules
+  range_validation: true
+  non_negative_validation: true
+  threshold_validation: true
+
+  # String & Pattern
+  regex_validation: true
+  length_validation: false             # no length constraints on this dataset
+  trim_whitespace_validation: true
+  case_sensitivity_validation: true
+
+  # Enum & Reference
+  enum_validation: true
+  reference_data_validation: true
+
+  # JSON & Complex — not applicable for this flat CSV table
+  json_schema_validation: false
+  array_length_validation: false
+  nested_field_validation: false
+
+  # Time-Based
+  timestamp_precision_validation: true
+  timezone_alignment_validation: true
+  date_range_validation: true
+
+  # Incremental — not enabled (no watermark on this run)
+  incremental_row_count_validation: false
+  watermark_validation: false
+  late_arrival_detection: false
+
+  # Business Logic
+  derived_column_validation: false
+  cross_column_validation: false
+  conditional_logic_validation: false
+
+# ---------------------------------------------------------------------------
+# Aggregate column configurations
+# ---------------------------------------------------------------------------
+aggregate_columns:
+  - column: amount
+    functions: [sum, min, max, avg, distinct_count]
+    group_by: [category]
+    agg_func: sum
+  - column: score
+    functions: [min, max, avg]
+  - column: quantity
+    functions: [sum, min, max, avg]
+    group_by: [category]
+    agg_func: sum
+
+# ---------------------------------------------------------------------------
+# Hash columns — for column-level hash comparison
+# ---------------------------------------------------------------------------
+hash_columns:
+  - id
+  - record_uuid
+  - name
+  - email
+  - country
+  - amount
+  - score
+  - active
+  - category
+  - quantity
+
+# ---------------------------------------------------------------------------
+# Null check columns
+# ---------------------------------------------------------------------------
+null_check_columns:
+  - id
+  - record_uuid
+  - name
+  - email
+  - country
+  - amount
+
+null_ratio_columns:
+  - comment
+  - score
+
+empty_string_columns:
+  - name
+  - email
+  - country
+  - comment
+
+# ---------------------------------------------------------------------------
+# Distribution & statistics columns
+# ---------------------------------------------------------------------------
+distribution_columns:
+  - amount
+  - score
+  - quantity
+
+percentile_columns:
+  - amount
+  - score
+
+histogram_columns:
+  - amount
+  - quantity
+
+# ---------------------------------------------------------------------------
+# Numeric range rules
+# ---------------------------------------------------------------------------
+non_negative_columns:
+  - amount
+  - score
+  - quantity
+
+range_columns:
+  - column: amount
+    min: 0
+    max: 1000000
+  - column: score
+    min: 0.0
+    max: 1.0
+  - column: quantity
+    min: 0
+    max: 10000
+
+threshold_columns:
+  - amount
+
+# ---------------------------------------------------------------------------
+# Pattern / string validations
+# ---------------------------------------------------------------------------
+regex_columns:
+  - column: email
+    pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+
+trim_columns:
+  - name
+  - email
+  - country
+  - category
+  - comment
+
+case_columns:
+  - country
+
+# ---------------------------------------------------------------------------
+# Enum / reference validations
+# ---------------------------------------------------------------------------
+enum_columns:
+  - column: category
+    allowed_values: ["A", "B", "C", "D"]
+
+reference_columns:
+  - column: country
+    reference_values: ["US", "UK", "CA", "AU", "IN"]
+
+# ---------------------------------------------------------------------------
+# Time-based validations
+# ---------------------------------------------------------------------------
+timestamp_columns:
+  - event_timestamp
+
+date_range_columns:
+  - event_date
