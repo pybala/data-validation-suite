@@ -1,8 +1,73 @@
-"""bigquery.py — BigQuery connector."""
+"""
+bigquery.py — BigQuery connector.
+
+Credential resolution order
+---------------------------
+1. GCP_SA_RO_CREDS_DATA_VALIDATOR (env var, JSON string)
+   Used by testers — read-only access to GCS and BigQuery.
+   Contains the JSON key for:
+       data-validator-app@data-test-automation-489413.iam.gserviceaccount.com
+2. GOOGLE_APPLICATION_CREDENTIALS (env var, file path)
+   Used by builders — full access service account key file.
+   Falls back to Application Default Credentials (ADC) if neither is set.
+"""
+import json
+import logging
 import os
 from typing import Any, Dict, List, Optional
 
 from .base import BaseConnector
+
+logger = logging.getLogger(__name__)
+
+
+_BQ_SCOPES = [
+    "https://www.googleapis.com/auth/bigquery",
+    "https://www.googleapis.com/auth/cloud-platform",
+]
+
+
+def _resolve_bq_credentials():
+    """
+    Resolve Google Cloud credentials using the project's priority order.
+
+    Returns:
+        google.oauth2.credentials.Credentials or None.
+        If None, the BigQuery client will use Application Default Credentials.
+    """
+    from google.oauth2 import service_account
+
+    # 1. GCP_SA_RO_CREDS_DATA_VALIDATOR — JSON string (read-only SA)
+    ro_creds_json = os.environ.get("GCP_SA_RO_CREDS_DATA_VALIDATOR", "").strip()
+    if ro_creds_json:
+        try:
+            creds_info = json.loads(ro_creds_json)
+            logger.info(
+                "GCP auth: using GCP_SA_RO_CREDS_DATA_VALIDATOR "
+                "(read-only SA: %s)",
+                creds_info.get("client_email", "<unknown>"),
+            )
+            return service_account.Credentials.from_service_account_info(
+                creds_info, scopes=_BQ_SCOPES
+            )
+        except (json.JSONDecodeError, ValueError) as exc:
+            logger.warning(
+                "GCP_SA_RO_CREDS_DATA_VALIDATOR is set but could not be parsed "
+                "as JSON (%s). Falling back to GOOGLE_APPLICATION_CREDENTIALS.",
+                exc,
+            )
+
+    # 2. GOOGLE_APPLICATION_CREDENTIALS — file path
+    gac = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+    if gac:
+        logger.info("GCP auth: using GOOGLE_APPLICATION_CREDENTIALS (%s)", gac)
+        return service_account.Credentials.from_service_account_file(
+            gac, scopes=_BQ_SCOPES
+        )
+
+    # 3. Application Default Credentials
+    logger.info("GCP auth: using Application Default Credentials (ADC).")
+    return None  # Let the client library pick up ADC
 
 
 class BigQueryConnector(BaseConnector):
@@ -16,6 +81,8 @@ class BigQueryConnector(BaseConnector):
         credentials_path: Optional[str] = None,
     ):
         self.project = project or os.environ.get("GOOGLE_CLOUD_PROJECT")
+        # credentials_path is retained for backward compatibility but is
+        # overridden by _resolve_bq_credentials() inside connect().
         self.credentials_path = credentials_path or os.environ.get(
             "GOOGLE_APPLICATION_CREDENTIALS"
         )
@@ -23,15 +90,9 @@ class BigQueryConnector(BaseConnector):
 
     def connect(self) -> None:
         from google.cloud import bigquery
-        from google.oauth2 import service_account
 
-        if self.credentials_path:
-            creds = service_account.Credentials.from_service_account_file(
-                self.credentials_path
-            )
-            self._client = bigquery.Client(project=self.project, credentials=creds)
-        else:
-            self._client = bigquery.Client(project=self.project)
+        credentials = _resolve_bq_credentials()
+        self._client = bigquery.Client(project=self.project, credentials=credentials)
 
     def execute(self, sql: str, params: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
         if self._client is None:

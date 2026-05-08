@@ -12,6 +12,97 @@ from typing import Any, Dict, List
 logger = logging.getLogger(__name__)
 
 
+# ---------------------------------------------------------------------------
+# Normalized type groups
+# ---------------------------------------------------------------------------
+# Types within the same group are considered semantically equivalent across
+# BigQuery, Snowflake, and other database platforms.
+NORMALIZED_TYPE_GROUPS: Dict[str, List[str]] = {
+    "INTEGER": ["INT64", "NUMBER", "INT", "INTEGER"],
+    "FLOAT": ["FLOAT64", "FLOAT", "DOUBLE", "DOUBLE PRECISION"],
+    "DECIMAL": ["NUMERIC", "BIGNUMERIC", "DECIMAL"],
+    "STRING": ["STRING", "VARCHAR", "TEXT"],
+    "BOOLEAN": ["BOOL", "BOOLEAN"],
+    "BINARY": ["BYTES", "BINARY", "VARBINARY"],
+    "DATE": ["DATE"],
+    "TIME": ["TIME"],
+    "TIMESTAMP": [
+        "TIMESTAMP",
+        "TIMESTAMP_NTZ",
+        "TIMESTAMP_LTZ",
+        "TIMESTAMP_TZ",
+        "DATETIME",
+    ],
+    "JSON": ["JSON", "VARIANT"],
+    "ARRAY": ["ARRAY"],
+    "OBJECT": ["STRUCT", "OBJECT"],
+}
+
+# Reverse lookup: uppercased type string → normalized group name
+_TYPE_TO_GROUP: Dict[str, str] = {
+    member.upper(): group
+    for group, members in NORMALIZED_TYPE_GROUPS.items()
+    for member in members
+}
+
+# Snowflake's NUMBER type is a generic numeric type used to store integers,
+# decimals, and (depending on DDL) floating-point values alike.  When a column
+# is reported as NUMBER by Snowflake it should be considered compatible with any
+# of the numeric groups below.
+_SNOWFLAKE_NUMBER_ALIASES: frozenset = frozenset({"NUMBER"})
+_NUMERIC_GROUPS: frozenset = frozenset({"INTEGER", "FLOAT", "DECIMAL"})
+
+
+def normalize_type(type_str: str) -> str:
+    """Return the normalized group name for *type_str*.
+
+    Unknown types are returned uppercased as-is so they still appear
+    clearly in mismatch reports.
+
+    Examples::
+
+        normalize_type("TEXT")          → "STRING"
+        normalize_type("TIMESTAMP_NTZ") → "TIMESTAMP"
+        normalize_type("NUMBER")        → "INTEGER"
+        normalize_type("NUMERIC")       → "DECIMAL"
+    """
+    return _TYPE_TO_GROUP.get(type_str.upper().strip(), type_str.upper().strip())
+
+
+def types_are_compatible(source_type: str, target_type: str) -> bool:
+    """Return ``True`` when both types are semantically compatible.
+
+    Two types are compatible when:
+
+    1. They belong to the same normalized type group (e.g. STRING / TEXT), OR
+    2. One of them is Snowflake's generic ``NUMBER`` type and the other belongs
+       to any numeric group (INTEGER, FLOAT, or DECIMAL).  Snowflake reports
+       integer, decimal, and floating-point columns alike as ``NUMBER``, so a
+       strict group comparison would produce false-positive mismatches when
+       comparing against BigQuery's more specific numeric types.
+    """
+    src_norm = source_type.upper().strip()
+    tgt_norm = target_type.upper().strip()
+
+    src_group = normalize_type(src_norm)
+    tgt_group = normalize_type(tgt_norm)
+
+    if src_group == tgt_group:
+        return True
+
+    # Snowflake NUMBER ↔ any numeric group
+    if src_norm in _SNOWFLAKE_NUMBER_ALIASES and tgt_group in _NUMERIC_GROUPS:
+        return True
+    if tgt_norm in _SNOWFLAKE_NUMBER_ALIASES and src_group in _NUMERIC_GROUPS:
+        return True
+
+    return False
+
+
+# ---------------------------------------------------------------------------
+# Validators
+# ---------------------------------------------------------------------------
+
 def schema_validation(
     source_connector,
     target_connector,
@@ -45,7 +136,7 @@ def schema_validation(
 
         type_mismatches = []
         for col in common:
-            if src_schema[col] != tgt_schema[col]:
+            if not types_are_compatible(src_schema[col], tgt_schema[col]):
                 type_mismatches.append({
                     "column": col,
                     "source_type": src_schema[col],

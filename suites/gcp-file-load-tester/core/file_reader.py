@@ -422,28 +422,204 @@ class FileReader:
     # Hash helpers
     # ------------------------------------------------------------------
 
-    def compute_row_hash(self, columns: Optional[List[str]] = None) -> int:
+    def compute_row_hash(
+        self,
+        columns: Optional[List[str]] = None,
+        schema: Optional[List[Any]] = None,
+    ) -> str:
         """
-        Compute a simple XOR-based hash across all rows using pandas.
+        Compute a deterministic SHA-256 + MD5 hash aggregate over all rows.
 
-        For JSONL files with nested columns (dict/list values), each cell
-        is serialised to a string before hashing.
+        Algorithm mirrors BigQuery's ``get_hash_aggregate()`` exactly:
+          1. For each row normalise every column value by its BQ type, then
+             join with the ASCII Unit Separator ``'\\x1f'`` as delimiter.
+          2. Compute SHA-256 hex digest of that byte string.
+          3. Sort all per-row digests lexicographically (row-order independent).
+          4. Concatenate with ``','`` and compute MD5 of the result.
+
+        BQ equivalent (per row):
+          ``TO_HEX(SHA256(CONCAT(
+              COALESCE(col1_normalised, ''), '\\x1f',
+              COALESCE(col2_normalised, ''), ...
+          )))``
+
+        Type normalisations (matching BigQuery side):
+          - None / NaN          → ``""``
+          - float / NUMERIC     → ``f"{v:.10f}"``
+          - bool                → ``"true"`` / ``"false"``
+          - datetime/Timestamp  → ``"%Y-%m-%dT%H:%M:%S.%f+00:00"``
+          - date                → ``"%Y-%m-%d"``
+          - int / INT64         → ``str(int(v))``
+          - dict / list         → compact JSON string
+          - everything else     → ``str(v)``
 
         Args:
-            columns: Ordered list of columns to include.  Defaults to all.
+            columns: Ordered list of columns to include (BQ schema order).
+                     Defaults to all file columns.
+            schema:  List of BigQuery SchemaField objects.  When provided,
+                     per-column BQ type information is used for normalisation.
 
         Returns:
-            Integer XOR hash aggregate.
+            32-character MD5 hex digest string, or ``""`` if the file is empty.
         """
-        cols = columns if columns else list(self._df.columns)
-        subset = self._df[cols].astype(str)
+        import hashlib
+        import json as _json
 
-        row_hashes = subset.apply(
-            lambda row: hash("|".join(row.values)), axis=1
+        DELIM = "\x1f"  # ASCII Unit Separator — same as BigQuery side
+
+        cols = columns if columns else list(self._df.columns)
+        available_cols = [c for c in cols if c in self._df.columns]
+
+        if self._df.empty or not available_cols:
+            return ""
+
+        # Build a {column_name: bq_type_str} map from the schema if available
+        type_map: Dict[str, str] = {}
+        if schema:
+            for field in schema:
+                type_map[field.name] = (field.field_type or "STRING").upper()
+
+        def _normalize(val: Any, bq_type: str = "STRING") -> str:
+            """Normalise a single cell value to its BQ string representation."""
+            from datetime import timezone as _tz
+
+            # None / NaN → empty string (matches COALESCE(col, ''))
+            if val is None:
+                return ""
+            if isinstance(val, float) and pd.isna(val):
+                return ""
+
+            bq_type = bq_type.upper()
+
+            # FLOAT / NUMERIC → 10 decimal places (matches FORMAT('%.10f', col))
+            if bq_type in ("FLOAT", "FLOAT64", "NUMERIC", "BIGNUMERIC"):
+                try:
+                    return f"{float(val):.10f}"
+                except (ValueError, TypeError):
+                    return ""
+
+            # INTEGER → bare integer string (matches CAST(col AS STRING))
+            if bq_type in ("INTEGER", "INT64", "INT", "SMALLINT", "BIGINT"):
+                try:
+                    return str(int(val))
+                except (ValueError, TypeError):
+                    return str(val)
+
+            # BOOLEAN → lowercase true / false (matches IF(col, 'true', 'false'))
+            if bq_type == "BOOLEAN":
+                if isinstance(val, bool):
+                    return "true" if val else "false"
+                s = str(val).strip().lower()
+                return "true" if s in ("true", "1", "yes") else "false"
+
+            # TIMESTAMP → ISO-8601 with microseconds + UTC offset
+            # matches FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%E6S%Ez', col)
+            if bq_type == "TIMESTAMP":
+                # If value is a string (CSV-sourced), parse it first
+                if isinstance(val, str) and val.strip():
+                    try:
+                        val = pd.to_datetime(val, utc=True)
+                    except Exception:
+                        return val.strip()
+                if hasattr(val, "strftime"):
+                    try:
+                        # Convert to UTC if timezone-aware
+                        if hasattr(val, "tz_convert"):  # pandas Timestamp
+                            if val.tzinfo is not None:
+                                val = val.tz_convert("UTC")
+                        elif hasattr(val, "tzinfo") and val.tzinfo is not None:
+                            val = val.astimezone(_tz.utc)
+                        return val.strftime("%Y-%m-%dT%H:%M:%S.%f+00:00")
+                    except Exception:
+                        return str(val)
+                return str(val)
+
+            # DATETIME → ISO-8601 with microseconds, no timezone
+            # matches FORMAT_DATETIME('%Y-%m-%dT%H:%M:%E6S', col)
+            if bq_type == "DATETIME":
+                # If value is a string (CSV-sourced), parse it first
+                if isinstance(val, str) and val.strip():
+                    try:
+                        val = pd.to_datetime(val)
+                    except Exception:
+                        return val.strip()
+                if hasattr(val, "strftime"):
+                    try:
+                        return val.strftime("%Y-%m-%dT%H:%M:%S.%f")
+                    except Exception:
+                        return str(val)
+                return str(val)
+
+            # DATE → YYYY-MM-DD (matches FORMAT_DATE('%Y-%m-%d', col))
+            if bq_type == "DATE":
+                # If value is a string (CSV-sourced), return it directly
+                # since CSV date format should already be YYYY-MM-DD
+                if isinstance(val, str):
+                    return val.strip()
+                if hasattr(val, "strftime"):
+                    try:
+                        return val.strftime("%Y-%m-%d")
+                    except Exception:
+                        return str(val)
+                return str(val)
+
+            # TIME → HH:MM:SS.ffffff (matches FORMAT_TIME('%H:%M:%E6S', col))
+            if bq_type == "TIME":
+                if isinstance(val, str):
+                    return val.strip()
+                if hasattr(val, "strftime"):
+                    try:
+                        return val.strftime("%H:%M:%S.%f")
+                    except Exception:
+                        return str(val)
+                return str(val)
+
+            # RECORD / BYTES / REPEATED → JSON string
+            if bq_type in ("RECORD", "BYTES") or isinstance(val, (dict, list)):
+                return _json.dumps(val, default=str)
+
+            # STRING and everything else: auto-detect Python type
+            if isinstance(val, bool):
+                return "true" if val else "false"
+            if isinstance(val, float):
+                return f"{val:.10f}"
+            if isinstance(val, int):
+                return str(val)
+            if isinstance(val, (dict, list)):
+                return _json.dumps(val, default=str)
+
+            return str(val)
+
+        row_digests: List[str] = []
+        for row_idx, (_, row) in enumerate(self._df[available_cols].iterrows()):
+            parts: List[str] = []
+            for col in available_cols:
+                bq_type = type_map.get(col, "STRING")
+                parts.append(_normalize(row[col], bq_type))
+
+            raw = DELIM.join(parts)
+            digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+            row_digests.append(digest)
+
+            # Log first 3 rows at DEBUG level so mismatches can be traced
+            if row_idx < 3:
+                logger.debug(
+                    "Hash row[%d] digest=%s  values=%r",
+                    row_idx,
+                    digest,
+                    dict(zip(available_cols, parts)),
+                )
+
+        # Sort lexicographically → row-order independent (same as BQ ORDER BY)
+        row_digests.sort()
+        combined = ",".join(row_digests)
+        result = hashlib.md5(combined.encode("utf-8")).hexdigest()
+        logger.debug(
+            "File hash aggregate: %s  (rows=%d, sorted_digests[:3]=%s)",
+            result,
+            len(row_digests),
+            row_digests[:3],
         )
-        result = 0
-        for h in row_hashes:
-            result ^= int(h) & 0xFFFFFFFFFFFFFFFF  # keep 64-bit unsigned
         return result
 
     # ------------------------------------------------------------------

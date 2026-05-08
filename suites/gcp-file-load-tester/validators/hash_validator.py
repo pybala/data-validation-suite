@@ -1,26 +1,38 @@
 """
 hash_validator.py
 -----------------
-Validates data integrity using deterministic hash comparison between
-the source CSV file and BigQuery.
+Validates data integrity by comparing a deterministic hash aggregate
+computed over the source file against the same aggregate computed inside
+BigQuery.
 
-BigQuery side:
-  Uses FARM_FINGERPRINT(TO_JSON_STRING(t)) per row, aggregated with BIT_XOR.
-  This produces a single 64-bit integer representing the whole table.
+Algorithm (both sides — identical, uses only stdlib hashlib)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Per-row hash:
+  1. For each column, normalise the value by its BigQuery type:
+       - NULL / NaN        → ``""``
+       - FLOAT / NUMERIC   → ``f"{v:.10f}"``    (10 decimal places)
+       - INTEGER           → ``str(int(v))``
+       - BOOLEAN           → ``"true"`` / ``"false"``
+       - TIMESTAMP         → ``"%Y-%m-%dT%H:%M:%S.%f+00:00"``  (UTC)
+       - DATETIME          → ``"%Y-%m-%dT%H:%M:%S.%f"``
+       - DATE              → ``"%Y-%m-%d"``
+       - TIME              → ``"%H:%M:%S.%f"``
+       - STRING / other    → ``str(v)``
+  2. Join normalised values with ASCII Unit Separator ``'\\x1f'``.
+  3. SHA-256 hex digest of the concatenated UTF-8 bytes.
 
-File side:
-  Computes a row-level hash using Python's built-in hash() on the string
-  representation of each row, then XOR-aggregates them.
+Table aggregate:
+  4. Sort all per-row hex digests lexicographically (row-order independent).
+  5. Concatenate with ``','`` and compute MD5 → 32-char hex string.
 
-NOTE: Because FARM_FINGERPRINT (Murmur3-based) and Python's hash() use
-different algorithms, an exact numeric match is not expected between file
-and BQ hash aggregates.  Instead, the validator checks that the BQ-side
-hash is non-zero (table is not empty/corrupt) and reports both values for
-auditing.  For true bit-level hash parity, a custom UDF or a shared hash
-library would be required.
-
-The primary value of this check is detecting silent data corruption or
-truncation that row count alone would not surface.
+BigQuery SQL equivalent:
+  ``SELECT TO_HEX(MD5(STRING_AGG(
+      TO_HEX(SHA256(CONCAT(
+          COALESCE(CAST(col1 AS STRING), ''), '\\x1f',
+          COALESCE(FORMAT('%.10f', col2), ''), '\\x1f', ...
+      ))),
+      ',' ORDER BY TO_HEX(SHA256(CONCAT(...)))
+  ))) FROM table``
 """
 
 import logging
@@ -39,7 +51,7 @@ def validate(
     config: Any,
 ) -> Dict[str, Any]:
     """
-    Compute and compare hash aggregates for the file and BigQuery table.
+    Compute and compare SHA-256+MD5 hash aggregates for the file and BigQuery table.
 
     Args:
         file_reader: Loaded FileReader instance.
@@ -55,52 +67,66 @@ def validate(
 
     try:
         # ---------------------------------------------------------------
-        # 1. Compute file-side hash aggregate
+        # 1. Fetch BQ schema to get the canonical column order.
+        #    Both sides must serialise rows in this order so the JSON
+        #    strings — and therefore the hash values — are identical.
         # ---------------------------------------------------------------
-        file_hash = file_reader.compute_row_hash()
-        logger.info("File hash aggregate (XOR): %d", file_hash)
+        schema = bq_client.get_table_schema(config.dataset, config.table)
+        columns = [col.name for col in schema]
+        logger.info("BQ schema column order for hashing: %s", columns)
 
         # ---------------------------------------------------------------
-        # 2. Compute BQ-side hash aggregate (FARM_FINGERPRINT / BIT_XOR)
+        # 2. Compute file-side hash aggregate (SHA-256 per row + MD5)
+        #    Pass schema so each column is normalised by its BQ type,
+        #    matching the delimiter-based BigQuery SQL expression exactly.
         # ---------------------------------------------------------------
-        bq_hash = bq_client.get_hash_aggregate(config.dataset, config.table)
-        logger.info("BQ hash aggregate (FARM_FINGERPRINT BIT_XOR): %d", bq_hash)
+        file_hash = file_reader.compute_row_hash(columns=columns, schema=schema)
+        logger.info("File hash aggregate (SHA-256+MD5): %s", file_hash)
 
         # ---------------------------------------------------------------
-        # 3. Evaluate
-        # Because different hash algorithms are used, we flag the result
-        # as INFO rather than FAIL when they differ. Both being non-zero
-        # is the primary integrity signal.
+        # 3. Compute BQ-side hash aggregate (SHA-256 per row + MD5)
+        #    Pass schema to generate per-column type-aware CONCAT SQL.
         # ---------------------------------------------------------------
-        file_nonzero = file_hash != 0
-        bq_nonzero = bq_hash != 0
+        bq_hash = bq_client.get_hash_aggregate(config.dataset, config.table, schema=schema)
+        logger.info("BQ hash aggregate (SHA-256+MD5): %s", bq_hash)
 
-        if not file_nonzero:
-            status = "WARN"
-            note = "File hash is 0 — file may be empty or all-null."
-        elif not bq_nonzero:
-            status = "WARN"
-            note = "BQ hash is 0 — BQ table may be empty or all-null."
-        else:
-            # Both non-zero: report as PASS with both hash values for audit trail
+        # ---------------------------------------------------------------
+        # 4. Evaluate — both sides use the same algorithm so an exact
+        #    string match is required for a PASS.
+        # ---------------------------------------------------------------
+        passed = file_hash == bq_hash
+
+        if passed:
             status = "PASS"
+            note = None
+        elif not file_hash:
+            status = "WARN"
+            note = "File hash is empty — source file may be empty."
+        elif not bq_hash:
+            status = "WARN"
+            note = "BQ hash is empty — BigQuery table may be empty."
+        else:
+            status = "FAIL"
             note = (
-                "Both file and BQ produced non-zero hash aggregates. "
-                "Hash values differ due to algorithm difference "
-                "(Python hash vs FARM_FINGERPRINT) — this is expected. "
-                "For bit-exact comparison, both sides must use the same algorithm."
+                "Hash mismatch: file and BQ produced different hash aggregates. "
+                "Both sides use the same SHA-256+MD5 algorithm, so this indicates "
+                "a data difference between the source file and the BigQuery table."
             )
 
         logger.info("Hash validation status: %s", status)
 
         details: Dict[str, Any] = {
-            "file_hash_algorithm": "Python XOR(hash(row_string))",
-            "bq_hash_algorithm": "BIT_XOR(FARM_FINGERPRINT(TO_JSON_STRING(row)))",
-            "file_hash": str(file_hash),
-            "bq_hash": str(bq_hash),
+            "hash_algorithm": (
+                "SHA256(\x1f-delimited typed columns) per row, "
+                "then MD5(STRING_AGG(... ORDER BY ...)) across all rows"
+            ),
+            "columns_hashed": columns,
+            "file_hash": file_hash,
+            "bq_hash": bq_hash,
             "file_row_count": file_reader.row_count,
-            "note": note,
         }
+        if note:
+            details["note"] = note
 
         elapsed_ms = (time.perf_counter() - start) * 1000
         return {

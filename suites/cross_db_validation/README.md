@@ -1,341 +1,306 @@
-# Cross-DB Validation Framework
+# Cross-Database Validation Suite
 
-Validates data between BigQuery and Snowflake across 54 validation checks organized into 17 categories.
+A validation framework for comparing data between **BigQuery** and **Snowflake** tables. Detects schema differences, row count discrepancies, data quality issues, and value-level mismatches across the two platforms.
+
+---
+
+## Table of Contents
+
+- [Quick Start](#quick-start)
+- [Configuration](#configuration)
+- [Validation Layers](#validation-layers)
+- [Schema Validation & Type Normalization](#schema-validation--type-normalization)
+- [Connectors](#connectors)
+- [Output Format](#output-format)
+- [Directory Structure](#directory-structure)
 
 ---
 
 ## Quick Start
 
 ```bash
-cd repo/app/suites/cross_db_validation
+# 1. Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
 
-# 1. Setup
-make setup
+# 2. Install dependencies
+pip install -r requirements.txt
 
-# 2. Configure environment
+# 3. Set up environment variables
 cp .env.example .env
-# Edit .env — fill in GCP and Snowflake credentials
+# Edit .env with your BigQuery project, Snowflake credentials, etc.
 
-# 3. Create a config
-cp config/validation_config.yaml my_config.yaml
-# Edit my_config.yaml
-
-# 4. Run
-make run CONFIG=my_config.yaml
+# 4. Run validation
+python main.py --config config/validation_config.yaml
 ```
 
 ---
 
-## Folder Structure
+## Configuration
 
-```
-cross_db_validation/
-├── connectors/                  # Database connection adapters
-│   ├── base.py                  # BaseConnector abstract class
-│   ├── bigquery.py              # BigQueryConnector
-│   └── snowflake.py             # SnowflakeConnector
-├── core/                        # Config loading & result models
-│   ├── config_loader.py
-│   └── result_model.py
-├── engine/                      # Orchestration & formatting
-│   ├── validation_runner.py
-│   └── result_formatter.py
-├── validators/                  # All validation implementations
-│   ├── schema_validators.py
-│   ├── row_count_validators.py
-│   ├── primary_key_validators.py
-│   ├── delta_validators.py
-│   ├── aggregate_validators.py
-│   ├── hash_validators.py
-│   ├── row_level_validators.py
-│   ├── sampling_validators.py
-│   ├── distribution_validators.py
-│   ├── null_validators.py
-│   ├── range_validators.py
-│   ├── string_validators.py
-│   ├── enum_validators.py
-│   ├── json_validators.py
-│   ├── time_validators.py
-│   ├── incremental_validators.py
-│   └── business_logic_validators.py
-├── config/                      # Sample YAML configs
-├── main.py                      # CLI entry point
-├── requirements.txt
-├── .env.example
-└── Makefile
-```
-
----
-
-## Environment Variables
-
-| Variable | Description |
-|---|---|
-| `GOOGLE_APPLICATION_CREDENTIALS` | Path to GCP service account JSON key |
-| `GOOGLE_CLOUD_PROJECT` | GCP project ID |
-| `SF_ACCOUNT` | Snowflake account (e.g. `abc123.us-east-1`) |
-| `SF_USER` | Snowflake username |
-| `SF_PASSWORD` | Snowflake password |
-| `SF_WAREHOUSE` | Snowflake warehouse |
-| `SF_DATABASE` | Snowflake database |
-| `SF_SCHEMA` | Snowflake schema |
-| `LOG_LEVEL` | Logging verbosity: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
-
----
-
-## Configuration Reference
+Edit `config/validation_config.yaml` to specify the source and target tables and which validation layers to enable.
 
 ```yaml
-# Source (BigQuery)
 source:
   type: bigquery
   project: my-gcp-project
-  dataset: my_dataset
-  table: my_table
 
-# Target (Snowflake)
 target:
   type: snowflake
-  database: MY_DB
+  database: MYDB
   schema: MY_SCHEMA
-  table: MY_TABLE
 
-# Primary key columns
+tables:
+  source_table: my_dataset.my_table
+  target_table: MY_DATASET.MY_TABLE
+
 primary_keys:
   - id
 
-# Partition config (optional)
-partition:
-  column: event_date
-  type: DATE
-
-# Sample size for sampling validations
-sample_size: 100
-
-# Incremental / watermark settings
-watermark_column: updated_at
-watermark_value: "2026-01-01"
-
-# Enable/disable validation categories
-validations:
+validation_layers:
   schema_validation: true
-  datatype_validation: true
   row_count_validation: true
-  filtered_row_count_validation: true
-  partition_row_count_validation: true
-  duplicate_row_validation: true
-  primary_key_uniqueness_source: true
-  primary_key_uniqueness_target: true
-  primary_key_null_check: true
-  primary_key_match_between_systems: true
-  source_minus_target: true
-  target_minus_source: true
-  symmetric_difference: true
-  missing_row_detection: true
-  aggregate_sum: true
-  aggregate_min: true
-  aggregate_max: true
-  aggregate_avg: true
-  aggregate_distinct_count: true
-  grouped_aggregate_validation: true
-  conditional_aggregate_validation: true
-  table_hash_validation: true
-  column_hash_validation: true
-  partition_hash_validation: true
-  full_outer_join_mismatch: true
-  column_value_mismatch_count: true
-  row_level_diff_sample: true
-  random_sampling_validation: true
-  stratified_sampling: true
-  column_distribution_validation: true
-  percentile_validation: true
-  histogram_validation: true
-  null_validation: true
-  null_ratio_validation: true
-  empty_string_validation: true
-  range_validation: true
-  non_negative_validation: true
-  threshold_validation: true
-  regex_validation: true
-  length_validation: true
-  trim_whitespace_validation: true
-  case_sensitivity_validation: true
-  enum_validation: true
-  reference_data_validation: true
-  json_schema_validation: true
-  array_length_validation: true
-  nested_field_validation: true
-  timestamp_precision_validation: true
-  timezone_alignment_validation: true
-  date_range_validation: true
-  incremental_row_count_validation: true
-  watermark_validation: true
-  late_arrival_detection: true
-  derived_column_validation: true
-  cross_column_validation: true
-  conditional_logic_validation: true
-
-# Column-specific configs
-aggregate_columns:
-  - column: amount
-    functions: [sum, min, max, avg, distinct_count]
-
-group_by_columns:
-  - status
-
-conditional_aggregate:
-  column: amount
-  function: sum
-  filter: "status = 'active'"
-
-hash_columns:
-  - id
-  - amount
-  - status
-
-distribution_columns:
-  - amount
-  - quantity
-
-percentile_columns:
-  - amount
-
-histogram_columns:
-  - amount
-  - quantity
-
-null_check_columns:
-  - id
-  - amount
-
-range_columns:
-  - column: amount
-    min: 0
-    max: 1000000
-
-non_negative_columns:
-  - amount
-  - quantity
-
-threshold_columns:
-  - column: amount
-    threshold: 0
-    operator: ">"
-
-regex_columns:
-  - column: email
-    pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
-
-length_columns:
-  - column: code
-    min_length: 2
-    max_length: 10
-
-case_columns:
-  - column: country_code
-    expected_case: upper
-
-enum_columns:
-  - column: status
-    allowed_values: [active, inactive, pending]
-
-reference_columns:
-  - column: country_code
-    reference_values: [US, UK, CA, AU, IN]
-
-json_schema_columns:
-  - column: metadata
-    required_keys: [source, version]
-
-array_length_columns:
-  - column: tags
-    min_length: 1
-    max_length: 10
-
-nested_field_columns:
-  - column: address
-    required_fields: [city, country]
-
-timestamp_columns:
-  - created_at
-  - updated_at
-
-date_range_columns:
-  - column: event_date
-    min_date: "2020-01-01"
-    max_date: "2030-12-31"
-
-derived_column_rules:
-  - name: tax_check
-    expression: "amount * 0.1"
-    target_column: tax_amount
-    tolerance: 0.01
-
-cross_column_rules:
-  - name: end_after_start
-    rule: "end_date >= start_date"
-
-conditional_logic_rules:
-  - name: premium_discount
-    condition: "customer_type = 'premium'"
-    rule: "discount_percent >= 10"
-
-row_filter: "status != 'deleted'"
-stratify_column: status
-late_arrival_days: 3
+  datatype_validation: false
+  # ... (see config/validation_config.yaml for all layers)
 ```
 
 ---
 
-## Validation Categories
+## Validation Layers
 
-| # | Category | Validations | Count |
-|---|---|---|---|
-| 1 | Schema & Metadata | schema_validation, datatype_validation | 2 |
-| 2 | Row Count & Volume | row_count_validation, filtered_row_count_validation, partition_row_count_validation, duplicate_row_validation | 4 |
-| 3 | Primary Key | primary_key_uniqueness_source, primary_key_uniqueness_target, primary_key_null_check, primary_key_match_between_systems | 4 |
-| 4 | Delta Detection | source_minus_target, target_minus_source, symmetric_difference, missing_row_detection | 4 |
-| 5 | Aggregates | aggregate_validation, grouped_aggregate_validation, conditional_aggregate_validation | 3 |
-| 6 | Hash Validation | table_hash_validation, column_hash_validation, partition_hash_validation | 3 |
-| 7 | Row-Level | full_outer_join_mismatch, column_value_mismatch_count, row_level_diff_sample | 3 |
-| 8 | Sampling | random_sampling_validation, stratified_sampling | 2 |
-| 9 | Distribution | column_distribution_validation, percentile_validation, histogram_validation | 3 |
-| 10 | Null & Quality | null_validation, null_ratio_validation, empty_string_validation | 3 |
-| 11 | Range & Numeric | range_validation, non_negative_validation, threshold_validation | 3 |
-| 12 | String & Pattern | regex_validation, length_validation, trim_whitespace_validation, case_sensitivity_validation | 4 |
-| 13 | Enum & Reference | enum_validation, reference_data_validation | 2 |
-| 14 | JSON & Complex | json_schema_validation, array_length_validation, nested_field_validation | 3 |
-| 15 | Time-Based | timestamp_precision_validation, timezone_alignment_validation, date_range_validation | 3 |
-| 16 | Incremental | incremental_row_count_validation, watermark_validation, late_arrival_detection | 3 |
-| 17 | Business Logic | derived_column_validation, cross_column_validation, conditional_logic_validation | 3 |
+| Layer | Description |
+|-------|-------------|
+| `schema_validation` | Compare column names and data types (with cross-DB normalization) |
+| `datatype_validation` | Verify specific columns match an expected type |
+| `row_count_validation` | Compare total row counts |
+| `filtered_row_count_validation` | Row count with a WHERE clause |
+| `partition_row_count_validation` | Row count per partition value |
+| `duplicate_row_validation` | Detect duplicate primary keys |
+| `primary_key_uniqueness_source` | PK uniqueness on source |
+| `primary_key_uniqueness_target` | PK uniqueness on target |
+| `primary_key_null_check` | Null PKs on source and target |
+| `primary_key_match_between_systems` | PKs present in one but not the other |
+| `source_minus_target` | Rows in source missing from target |
+| `target_minus_source` | Rows in target missing from source |
+| `symmetric_difference` | Combined set difference |
+| `missing_row_detection` | Detect missing rows by PK |
+| `aggregate_validation` | SUM / MIN / MAX / AVG / DISTINCT COUNT per column |
+| `grouped_aggregate_validation` | Aggregate grouped by another column |
+| `conditional_aggregate_validation` | Aggregate with WHERE clause |
+| `table_hash_validation` | MD5 hash of entire table |
+| `column_hash_validation` | Per-column hash comparison |
+| `partition_hash_validation` | Hash comparison per partition |
+| `full_outer_join_mismatch` | Row-level mismatch via FULL OUTER JOIN |
+| `column_value_mismatch_count` | Count of mismatched values per column |
+| `row_level_diff_sample` | Sample mismatched rows per column |
+| `random_sampling_validation` | Compare random sample of rows |
+| `stratified_sampling` | Compare stratified sample |
+| `column_distribution_validation` | Statistical distribution comparison |
+| `percentile_validation` | Percentile comparison |
+| `histogram_validation` | Histogram bucket comparison |
+| `null_validation` | Null count comparison per column |
+| `null_ratio_validation` | Null ratio comparison |
+| `empty_string_validation` | Empty string count comparison |
+| `range_validation` | Min/max range check |
+| `non_negative_validation` | Detect negative values |
+| `threshold_validation` | Threshold-based check |
+| `regex_validation` | Pattern match validation |
+| `length_validation` | String length comparison |
+| `trim_whitespace_validation` | Leading/trailing whitespace check |
+| `case_sensitivity_validation` | Case consistency check |
+| `enum_validation` | Check values against allowed list |
+| `json_schema_validation` | Required keys in JSON columns |
+| `array_length_validation` | Array column length comparison |
+| `nested_field_validation` | Nested/struct field comparison |
+| `timestamp_precision_validation` | Timestamp precision comparison |
+| `timezone_alignment_validation` | Timezone consistency check |
+| `date_range_validation` | Date range comparison |
+| `incremental_row_count_validation` | Row count for incremental window |
+| `watermark_validation` | Max watermark comparison |
+| `late_arrival_detection` | Detect late-arriving rows |
+| `derived_column_validation` | Validate computed/derived columns |
+| `cross_column_validation` | Validate relationships between columns |
+| `conditional_logic_validation` | Conditional business rule validation |
 
 ---
 
-## Hash Algorithm (Cross-Platform)
+## Schema Validation & Type Normalization
 
-The hash validators use MD5 for cross-platform compatibility:
+### Overview
 
-- **BigQuery:** `MD5(TO_JSON_STRING(row))`
-- **Snowflake:** `MD5(TO_JSON(OBJECT_CONSTRUCT(*)))`
+When comparing schemas between BigQuery and Snowflake, identical data stored in each platform may be reported under different type names. Without normalization, this produces false-positive mismatches that hide real issues.
 
-Results are aggregated and compared as hex-encoded MD5 XOR aggregates.
+The `schema_validation` layer uses **normalized type groups** to treat semantically equivalent types as compatible.
 
----
+### Normalized Type Groups
 
-## CLI Usage
+Defined in `validators/schema_validators.py` as `NORMALIZED_TYPE_GROUPS`:
 
-```bash
-# Basic run
-python main.py --config config/validation_config.yaml
+| Group | Included Types |
+|-------|----------------|
+| `INTEGER` | `INT64`, `NUMBER`, `INT`, `INTEGER` |
+| `FLOAT` | `FLOAT64`, `FLOAT`, `DOUBLE`, `DOUBLE PRECISION` |
+| `DECIMAL` | `NUMERIC`, `BIGNUMERIC`, `DECIMAL` |
+| `STRING` | `STRING`, `VARCHAR`, `TEXT` |
+| `BOOLEAN` | `BOOL`, `BOOLEAN` |
+| `BINARY` | `BYTES`, `BINARY`, `VARBINARY` |
+| `DATE` | `DATE` |
+| `TIME` | `TIME` |
+| `TIMESTAMP` | `TIMESTAMP`, `TIMESTAMP_NTZ`, `TIMESTAMP_LTZ`, `TIMESTAMP_TZ`, `DATETIME` |
+| `JSON` | `JSON`, `VARIANT` |
+| `ARRAY` | `ARRAY` |
+| `OBJECT` | `STRUCT`, `OBJECT` |
 
-# Write results to JSON file
-python main.py --config config/validation_config.yaml --output results.json
+### Snowflake NUMBER Compatibility
 
-# Verbose logging
-python main.py --config config/validation_config.yaml --log-level DEBUG
+Snowflake's `NUMBER` type is the platform's **universal numeric storage type**. Depending on the DDL used to create a column, Snowflake may report integer, decimal, or floating-point columns all as `NUMBER` in `INFORMATION_SCHEMA`. To avoid false-positive mismatches, `NUMBER` is treated as compatible with **any** numeric group (`INTEGER`, `FLOAT`, or `DECIMAL`).
+
+**Examples of type pairs now correctly resolved as COMPATIBLE:**
+
+| BigQuery Type | Snowflake Type | Resolved As |
+|---------------|----------------|-------------|
+| `STRING` | `TEXT` | ✅ PASS — same STRING group |
+| `TIMESTAMP` | `TIMESTAMP_NTZ` | ✅ PASS — same TIMESTAMP group |
+| `INTEGER` | `NUMBER` | ✅ PASS — same INTEGER group |
+| `NUMERIC` | `NUMBER` | ✅ PASS — DECIMAL group ↔ NUMBER numeric alias |
+| `FLOAT` | `NUMBER` | ✅ PASS — FLOAT group ↔ NUMBER numeric alias |
+| `BOOL` | `BOOLEAN` | ✅ PASS — same BOOLEAN group |
+
+**Examples that remain INCOMPATIBLE (genuine mismatches):**
+
+| Source Type | Target Type | Result |
+|-------------|-------------|--------|
+| `STRING` | `INTEGER` | ❌ FAIL |
+| `BOOLEAN` | `FLOAT` | ❌ FAIL |
+| `DATE` | `TIMESTAMP` | ❌ FAIL |
+| `NUMBER` | `STRING` | ❌ FAIL |
+
+### Helper Functions
+
+```python
+from validators.schema_validators import normalize_type, types_are_compatible
+
+normalize_type("TEXT")          # → "STRING"
+normalize_type("TIMESTAMP_NTZ") # → "TIMESTAMP"
+normalize_type("NUMBER")        # → "INTEGER"
+normalize_type("NUMERIC")       # → "DECIMAL"
+
+types_are_compatible("FLOAT", "NUMBER")   # → True  (Snowflake NUMBER alias)
+types_are_compatible("NUMERIC", "NUMBER") # → True  (Snowflake NUMBER alias)
+types_are_compatible("STRING", "INTEGER") # → False
 ```
 
-Exit codes:
-- `0` — PASS / WARN / SKIPPED
-- `1` — FAIL / ERROR (validation failures)
-- `2` — Framework error (bad config, connection failure)
+---
+
+## Connectors
+
+### BigQuery (`connectors/bigquery.py`)
+
+Authenticates using Application Default Credentials (ADC) or a service account key specified via the `GOOGLE_APPLICATION_CREDENTIALS` environment variable.
+
+```env
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/sa-key.json
+BQ_PROJECT=my-gcp-project
+```
+
+### Snowflake (`connectors/snowflake.py`)
+
+Authenticates using Snowflake account credentials from environment variables.
+
+```env
+SNOWFLAKE_ACCOUNT=myaccount.us-east-1
+SNOWFLAKE_USER=myuser
+SNOWFLAKE_PASSWORD=mypassword
+SNOWFLAKE_DATABASE=MYDB
+SNOWFLAKE_SCHEMA=MY_SCHEMA
+SNOWFLAKE_WAREHOUSE=MY_WH
+SNOWFLAKE_ROLE=MY_ROLE
+```
+
+---
+
+## Output Format
+
+Each validation layer returns a result dict (or list of dicts for per-column validators):
+
+```json
+{
+  "test_name": "schema_validation",
+  "status": "PASS",
+  "execution_time_ms": 342.15,
+  "details": {
+    "source_table": "project.dataset.table",
+    "target_table": "DB.SCHEMA.TABLE",
+    "source_column_count": 13,
+    "target_column_count": 13,
+    "common_columns": 13,
+    "missing_in_target": [],
+    "extra_in_target": [],
+    "type_mismatches": []
+  }
+}
+```
+
+The overall run output (from `engine/result_formatter.py`) has the key `overall_status` (not `status`):
+
+```json
+{
+  "run_id": "uuid",
+  "source_table": "...",
+  "target_table": "...",
+  "timestamp": "2026-05-07T10:00:00Z",
+  "overall_status": "PASS",
+  "total_execution_time_ms": 4200.0,
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "warned": 0,
+    "skipped": 0
+  },
+  "results": [ ... ]
+}
+```
+
+---
+
+## Directory Structure
+
+```
+cross_db_validation/
+├── config/
+│   └── validation_config.yaml      # Active validation config
+├── connectors/
+│   ├── base.py                     # Abstract connector interface
+│   ├── bigquery.py                 # BigQuery connector
+│   └── snowflake.py                # Snowflake connector
+├── core/
+│   ├── config_loader.py            # Pydantic config model
+│   ├── metadata_writer.py          # Writes run metadata to PostgreSQL
+│   └── result_model.py             # Result data models
+├── engine/
+│   ├── result_formatter.py         # Formats final output dict
+│   └── validation_runner.py        # Orchestrates all validation layers
+├── validators/
+│   ├── schema_validators.py        # Schema & type validation (with normalization)
+│   ├── row_count_validators.py     # Row count & volume checks
+│   ├── primary_key_validators.py   # PK uniqueness & null checks
+│   ├── delta_validators.py         # Set difference detection
+│   ├── aggregate_validators.py     # SUM / MIN / MAX / AVG / DISTINCT COUNT
+│   ├── hash_validators.py          # Table & column hash comparison
+│   ├── row_level_validators.py     # Row-level diff & sampling
+│   ├── sampling_validators.py      # Random & stratified sampling
+│   ├── distribution_validators.py  # Statistical distribution checks
+│   ├── null_validators.py          # Null & empty string checks
+│   ├── range_validators.py         # Range & non-negative checks
+│   ├── string_validators.py        # Regex, length, trim, case checks
+│   ├── enum_validators.py          # Enum / reference data checks
+│   ├── json_validators.py          # JSON schema & array checks
+│   ├── time_validators.py          # Timestamp, timezone, date range
+│   ├── incremental_validators.py   # Incremental & watermark checks
+│   └── business_logic_validators.py # Derived column & cross-column rules
+├── main.py                         # CLI entry point
+├── requirements.txt
+├── .env.example
+└── README.md

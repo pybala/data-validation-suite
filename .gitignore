@@ -29,7 +29,6 @@ pip-wheel-metadata/
 .env.development.local
 .env.test.local
 .env.production.local
-*.json
 !requirements*.json   # keep any json that is not a key
 
 # Test result output files

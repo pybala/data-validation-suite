@@ -1,0 +1,1286 @@
+{
+  "run_id": "4771e595-829c-442f-a1c3-1e9c729ddf55",
+  "dataset": "raw_file_loads",
+  "table": "customer_transactions",
+  "file_path": "/Users/balakumar/Work/apps/myapps/my-git-docker/repo/app/suites/gcp-file-load-tester/tests/test3_complex_csv/bq-customer-transactions.csv",
+  "timestamp": "2026-03-14T11:26:05.678253+00:00",
+  "overall_status": "PASS",
+  "total_execution_time_ms": 16923.527,
+  "summary": {
+    "total": 78,
+    "passed": 78,
+    "failed": 0,
+    "errors": 0,
+    "warned": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "test_name": "schema_validation",
+      "status": "PASS",
+      "expected": [
+        "country_code",
+        "customer_email",
+        "customer_id",
+        "discount_percent",
+        "ingestion_timestamp",
+        "is_first_purchase",
+        "is_fraud",
+        "metadata_json",
+        "payment_method",
+        "product_ids",
+        "tax_amount",
+        "transaction_amount",
+        "transaction_date",
+        "transaction_id",
+        "transaction_status",
+        "transaction_timestamp",
+        "transaction_uuid"
+      ],
+      "actual": [
+        "country_code",
+        "customer_email",
+        "customer_id",
+        "discount_percent",
+        "ingestion_timestamp",
+        "is_first_purchase",
+        "is_fraud",
+        "metadata_json",
+        "payment_method",
+        "product_ids",
+        "tax_amount",
+        "transaction_amount",
+        "transaction_date",
+        "transaction_id",
+        "transaction_status",
+        "transaction_timestamp",
+        "transaction_uuid"
+      ],
+      "details": {
+        "common_columns_count": 17,
+        "missing_from_file": [],
+        "extra_in_file": [],
+        "bq_column_types": [
+          "country_code: BQ=STRING",
+          "customer_email: BQ=STRING",
+          "customer_id: BQ=INTEGER",
+          "discount_percent: BQ=FLOAT",
+          "ingestion_timestamp: BQ=TIMESTAMP",
+          "is_first_purchase: BQ=BOOLEAN",
+          "is_fraud: BQ=BOOLEAN",
+          "metadata_json: BQ=JSON",
+          "payment_method: BQ=STRING",
+          "product_ids: BQ=STRING",
+          "tax_amount: BQ=NUMERIC",
+          "transaction_amount: BQ=NUMERIC",
+          "transaction_date: BQ=DATE",
+          "transaction_id: BQ=INTEGER",
+          "transaction_status: BQ=STRING",
+          "transaction_timestamp: BQ=TIMESTAMP",
+          "transaction_uuid: BQ=STRING"
+        ]
+      },
+      "execution_time_ms": 0.183
+    },
+    {
+      "test_name": "row_count_validation",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "file_row_count": 8,
+        "bq_row_count": 8,
+        "delta": 0,
+        "delta_pct": 0.0
+      },
+      "execution_time_ms": 1374.877
+    },
+    {
+      "test_name": "primary_key_uniqueness_file",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "primary_keys": [
+          "transaction_id"
+        ],
+        "duplicate_rows": 0
+      },
+      "execution_time_ms": 1.249
+    },
+    {
+      "test_name": "primary_key_null_check_file",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "primary_keys": [
+          "transaction_id"
+        ],
+        "null_pk_rows": 0
+      },
+      "execution_time_ms": 2.113
+    },
+    {
+      "test_name": "primary_key_uniqueness_bq",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "primary_keys": [
+          "transaction_id"
+        ],
+        "duplicate_pk_groups_in_bq": 0
+      },
+      "execution_time_ms": 1600.638
+    },
+    {
+      "test_name": "aggregate_validation_transaction_id_min",
+      "status": "PASS",
+      "expected": 10001,
+      "actual": 10001,
+      "details": {
+        "column": "transaction_id",
+        "function": "min",
+        "file_value": 10001,
+        "bq_value": 10001
+      },
+      "execution_time_ms": 0.233
+    },
+    {
+      "test_name": "aggregate_validation_transaction_id_max",
+      "status": "PASS",
+      "expected": 10008,
+      "actual": 10008,
+      "details": {
+        "column": "transaction_id",
+        "function": "max",
+        "file_value": 10008,
+        "bq_value": 10008
+      },
+      "execution_time_ms": 0.065
+    },
+    {
+      "test_name": "aggregate_validation_transaction_id_distinct_count",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "column": "transaction_id",
+        "function": "distinct_count",
+        "file_value": 8,
+        "bq_value": 8
+      },
+      "execution_time_ms": 0.107
+    },
+    {
+      "test_name": "aggregate_validation_customer_id_min",
+      "status": "PASS",
+      "expected": 501,
+      "actual": 501,
+      "details": {
+        "column": "customer_id",
+        "function": "min",
+        "file_value": 501,
+        "bq_value": 501
+      },
+      "execution_time_ms": 1.023
+    },
+    {
+      "test_name": "aggregate_validation_customer_id_max",
+      "status": "PASS",
+      "expected": 508,
+      "actual": 508,
+      "details": {
+        "column": "customer_id",
+        "function": "max",
+        "file_value": 508,
+        "bq_value": 508
+      },
+      "execution_time_ms": 0.408
+    },
+    {
+      "test_name": "aggregate_validation_customer_id_distinct_count",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "column": "customer_id",
+        "function": "distinct_count",
+        "file_value": 8,
+        "bq_value": 8
+      },
+      "execution_time_ms": 0.568
+    },
+    {
+      "test_name": "aggregate_validation_transaction_amount_sum",
+      "status": "PASS",
+      "expected": 1482.49,
+      "actual": 1482.4900000000002,
+      "details": {
+        "column": "transaction_amount",
+        "function": "sum",
+        "file_value": 1482.49,
+        "bq_value": 1482.4900000000002
+      },
+      "execution_time_ms": 1.102
+    },
+    {
+      "test_name": "aggregate_validation_transaction_amount_min",
+      "status": "PASS",
+      "expected": 60.25,
+      "actual": "60.25",
+      "details": {
+        "column": "transaction_amount",
+        "function": "min",
+        "file_value": 60.25,
+        "bq_value": "60.25"
+      },
+      "execution_time_ms": 0.313
+    },
+    {
+      "test_name": "aggregate_validation_transaction_amount_max",
+      "status": "PASS",
+      "expected": 420.9,
+      "actual": "420.9",
+      "details": {
+        "column": "transaction_amount",
+        "function": "max",
+        "file_value": 420.9,
+        "bq_value": "420.9"
+      },
+      "execution_time_ms": 0.145
+    },
+    {
+      "test_name": "aggregate_validation_transaction_amount_avg",
+      "status": "PASS",
+      "expected": 185.31125,
+      "actual": 185.31125,
+      "details": {
+        "column": "transaction_amount",
+        "function": "avg",
+        "file_value": 185.31125,
+        "bq_value": 185.31125
+      },
+      "execution_time_ms": 0.396
+    },
+    {
+      "test_name": "aggregate_validation_tax_amount_sum",
+      "status": "PASS",
+      "expected": 115.49000000000001,
+      "actual": 115.49000000000001,
+      "details": {
+        "column": "tax_amount",
+        "function": "sum",
+        "file_value": 115.49000000000001,
+        "bq_value": 115.49000000000001
+      },
+      "execution_time_ms": 1.044
+    },
+    {
+      "test_name": "aggregate_validation_tax_amount_min",
+      "status": "PASS",
+      "expected": 4.0,
+      "actual": "4",
+      "details": {
+        "column": "tax_amount",
+        "function": "min",
+        "file_value": 4.0,
+        "bq_value": "4"
+      },
+      "execution_time_ms": 0.221
+    },
+    {
+      "test_name": "aggregate_validation_tax_amount_max",
+      "status": "PASS",
+      "expected": 35.0,
+      "actual": "35",
+      "details": {
+        "column": "tax_amount",
+        "function": "max",
+        "file_value": 35.0,
+        "bq_value": "35"
+      },
+      "execution_time_ms": 0.143
+    },
+    {
+      "test_name": "aggregate_validation_tax_amount_avg",
+      "status": "PASS",
+      "expected": 14.436250000000001,
+      "actual": 14.436250000000001,
+      "details": {
+        "column": "tax_amount",
+        "function": "avg",
+        "file_value": 14.436250000000001,
+        "bq_value": 14.436250000000001
+      },
+      "execution_time_ms": 0.328
+    },
+    {
+      "test_name": "aggregate_validation_discount_percent_sum",
+      "status": "PASS",
+      "expected": 48.0,
+      "actual": 48.0,
+      "details": {
+        "column": "discount_percent",
+        "function": "sum",
+        "file_value": 48.0,
+        "bq_value": 48.0
+      },
+      "execution_time_ms": 1.242
+    },
+    {
+      "test_name": "aggregate_validation_discount_percent_min",
+      "status": "PASS",
+      "expected": 0.0,
+      "actual": 0.0,
+      "details": {
+        "column": "discount_percent",
+        "function": "min",
+        "file_value": 0.0,
+        "bq_value": 0.0
+      },
+      "execution_time_ms": 0.357
+    },
+    {
+      "test_name": "aggregate_validation_discount_percent_max",
+      "status": "PASS",
+      "expected": 15.0,
+      "actual": 15.0,
+      "details": {
+        "column": "discount_percent",
+        "function": "max",
+        "file_value": 15.0,
+        "bq_value": 15.0
+      },
+      "execution_time_ms": 0.151
+    },
+    {
+      "test_name": "aggregate_validation_discount_percent_avg",
+      "status": "PASS",
+      "expected": 6.0,
+      "actual": 6.0,
+      "details": {
+        "column": "discount_percent",
+        "function": "avg",
+        "file_value": 6.0,
+        "bq_value": 6.0
+      },
+      "execution_time_ms": 0.266
+    },
+    {
+      "test_name": "aggregate_validation_transaction_uuid_distinct_count",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "column": "transaction_uuid",
+        "function": "distinct_count",
+        "file_value": 8,
+        "bq_value": 8
+      },
+      "execution_time_ms": 1.151
+    },
+    {
+      "test_name": "aggregate_validation_customer_email_distinct_count",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "column": "customer_email",
+        "function": "distinct_count",
+        "file_value": 8,
+        "bq_value": 8
+      },
+      "execution_time_ms": 0.228
+    },
+    {
+      "test_name": "aggregate_validation_country_code_distinct_count",
+      "status": "PASS",
+      "expected": 7,
+      "actual": 7,
+      "details": {
+        "column": "country_code",
+        "function": "distinct_count",
+        "file_value": 7,
+        "bq_value": 7
+      },
+      "execution_time_ms": 0.679
+    },
+    {
+      "test_name": "aggregate_validation_payment_method_distinct_count",
+      "status": "PASS",
+      "expected": 4,
+      "actual": 4,
+      "details": {
+        "column": "payment_method",
+        "function": "distinct_count",
+        "file_value": 4,
+        "bq_value": 4
+      },
+      "execution_time_ms": 1.027
+    },
+    {
+      "test_name": "aggregate_validation_transaction_status_distinct_count",
+      "status": "PASS",
+      "expected": 4,
+      "actual": 4,
+      "details": {
+        "column": "transaction_status",
+        "function": "distinct_count",
+        "file_value": 4,
+        "bq_value": 4
+      },
+      "execution_time_ms": 0.994
+    },
+    {
+      "test_name": "aggregate_validation_product_ids_distinct_count",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "column": "product_ids",
+        "function": "distinct_count",
+        "file_value": 8,
+        "bq_value": 8
+      },
+      "execution_time_ms": 1.24
+    },
+    {
+      "test_name": "aggregate_validation_is_fraud_distinct_count",
+      "status": "PASS",
+      "expected": 2,
+      "actual": 2,
+      "details": {
+        "column": "is_fraud",
+        "function": "distinct_count",
+        "file_value": 2,
+        "bq_value": 2
+      },
+      "execution_time_ms": 1.048
+    },
+    {
+      "test_name": "aggregate_validation_is_first_purchase_distinct_count",
+      "status": "PASS",
+      "expected": 2,
+      "actual": 2,
+      "details": {
+        "column": "is_first_purchase",
+        "function": "distinct_count",
+        "file_value": 2,
+        "bq_value": 2
+      },
+      "execution_time_ms": 0.997
+    },
+    {
+      "test_name": "aggregate_validation_transaction_date_min",
+      "status": "PASS",
+      "expected": "2025-02-01",
+      "actual": "2025-02-01",
+      "details": {
+        "column": "transaction_date",
+        "function": "min",
+        "file_value": "2025-02-01",
+        "bq_value": "2025-02-01"
+      },
+      "execution_time_ms": 0.934
+    },
+    {
+      "test_name": "aggregate_validation_transaction_date_max",
+      "status": "PASS",
+      "expected": "2025-02-08",
+      "actual": "2025-02-08",
+      "details": {
+        "column": "transaction_date",
+        "function": "max",
+        "file_value": "2025-02-08",
+        "bq_value": "2025-02-08"
+      },
+      "execution_time_ms": 0.202
+    },
+    {
+      "test_name": "aggregate_validation_transaction_timestamp_min",
+      "status": "PASS",
+      "expected": "2025-02-01 10:15:30",
+      "actual": "2025-02-01T10:15:30+00:00",
+      "details": {
+        "column": "transaction_timestamp",
+        "function": "min",
+        "file_value": "2025-02-01 10:15:30",
+        "bq_value": "2025-02-01T10:15:30+00:00"
+      },
+      "execution_time_ms": 1.041
+    },
+    {
+      "test_name": "aggregate_validation_transaction_timestamp_max",
+      "status": "PASS",
+      "expected": "2025-02-08 07:45:50",
+      "actual": "2025-02-08T07:45:50+00:00",
+      "details": {
+        "column": "transaction_timestamp",
+        "function": "max",
+        "file_value": "2025-02-08 07:45:50",
+        "bq_value": "2025-02-08T07:45:50+00:00"
+      },
+      "execution_time_ms": 0.274
+    },
+    {
+      "test_name": "aggregate_validation_ingestion_timestamp_min",
+      "status": "PASS",
+      "expected": "2025-02-01 10:16:00",
+      "actual": "2025-02-01T10:16:00+00:00",
+      "details": {
+        "column": "ingestion_timestamp",
+        "function": "min",
+        "file_value": "2025-02-01 10:16:00",
+        "bq_value": "2025-02-01T10:16:00+00:00"
+      },
+      "execution_time_ms": 0.999
+    },
+    {
+      "test_name": "aggregate_validation_ingestion_timestamp_max",
+      "status": "PASS",
+      "expected": "2025-02-08 07:46:20",
+      "actual": "2025-02-08T07:46:20+00:00",
+      "details": {
+        "column": "ingestion_timestamp",
+        "function": "max",
+        "file_value": "2025-02-08 07:46:20",
+        "bq_value": "2025-02-08T07:46:20+00:00"
+      },
+      "execution_time_ms": 0.29
+    },
+    {
+      "test_name": "partition_validation",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "partition_column": "transaction_date",
+        "partition_type": "DATE",
+        "total_partitions_checked": 8,
+        "matching_partitions": 8,
+        "mismatched_partitions": 0,
+        "missing_in_bq": [],
+        "missing_in_file": [],
+        "mismatches": []
+      },
+      "execution_time_ms": 1361.134
+    },
+    {
+      "test_name": "hash_validation",
+      "status": "PASS",
+      "expected": "7437344918874250883",
+      "actual": "406397587833410076",
+      "details": {
+        "file_hash_algorithm": "Python XOR(hash(row_string))",
+        "bq_hash_algorithm": "BIT_XOR(FARM_FINGERPRINT(TO_JSON_STRING(row)))",
+        "file_hash": "7437344918874250883",
+        "bq_hash": "406397587833410076",
+        "file_row_count": 8,
+        "note": "Both file and BQ produced non-zero hash aggregates. Hash values differ due to algorithm difference (Python hash vs FARM_FINGERPRINT) — this is expected. For bit-exact comparison, both sides must use the same algorithm."
+      },
+      "execution_time_ms": 1321.995
+    },
+    {
+      "test_name": "random_sampling_validation",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8,
+      "details": {
+        "sample_size_requested": 8,
+        "sample_size_actual": 8,
+        "rows_matched_in_bq": 8,
+        "rows_missing_in_bq": 0,
+        "rows_with_field_mismatches": 0,
+        "rows_passing": 8,
+        "missing_in_bq_pks": [],
+        "failing_rows": []
+      },
+      "execution_time_ms": 1506.186
+    },
+    {
+      "test_name": "column_distribution_transaction_id",
+      "status": "PASS",
+      "expected": {
+        "min_val": 10001.0,
+        "max_val": 10008.0,
+        "avg_val": 10004.5,
+        "stddev_val": 2.44949,
+        "null_count": 0
+      },
+      "actual": {
+        "min_val": 10001.0,
+        "max_val": 10008.0,
+        "avg_val": 10004.5,
+        "stddev_val": 2.44949,
+        "null_count": 0
+      },
+      "details": {
+        "column": "transaction_id",
+        "statistics": {
+          "min_val": {
+            "file": 10001.0,
+            "bq": 10001.0,
+            "match": true
+          },
+          "max_val": {
+            "file": 10008.0,
+            "bq": 10008.0,
+            "match": true
+          },
+          "avg_val": {
+            "file": 10004.5,
+            "bq": 10004.5,
+            "match": true
+          },
+          "stddev_val": {
+            "file": 2.44949,
+            "bq": 2.44949,
+            "match": true
+          },
+          "null_count": {
+            "file": 0,
+            "bq": 0,
+            "match": true
+          }
+        },
+        "file_total_count": 8,
+        "bq_total_count": 8
+      },
+      "execution_time_ms": 1276.079
+    },
+    {
+      "test_name": "column_distribution_customer_id",
+      "status": "PASS",
+      "expected": {
+        "min_val": 501.0,
+        "max_val": 508.0,
+        "avg_val": 504.5,
+        "stddev_val": 2.44949,
+        "null_count": 0
+      },
+      "actual": {
+        "min_val": 501.0,
+        "max_val": 508.0,
+        "avg_val": 504.5,
+        "stddev_val": 2.44949,
+        "null_count": 0
+      },
+      "details": {
+        "column": "customer_id",
+        "statistics": {
+          "min_val": {
+            "file": 501.0,
+            "bq": 501.0,
+            "match": true
+          },
+          "max_val": {
+            "file": 508.0,
+            "bq": 508.0,
+            "match": true
+          },
+          "avg_val": {
+            "file": 504.5,
+            "bq": 504.5,
+            "match": true
+          },
+          "stddev_val": {
+            "file": 2.44949,
+            "bq": 2.44949,
+            "match": true
+          },
+          "null_count": {
+            "file": 0,
+            "bq": 0,
+            "match": true
+          }
+        },
+        "file_total_count": 8,
+        "bq_total_count": 8
+      },
+      "execution_time_ms": 1388.554
+    },
+    {
+      "test_name": "column_distribution_transaction_amount",
+      "status": "PASS",
+      "expected": {
+        "min_val": 60.25,
+        "max_val": 420.9,
+        "avg_val": 185.31125,
+        "stddev_val": 126.583468,
+        "null_count": 0
+      },
+      "actual": {
+        "min_val": 60.25,
+        "max_val": 420.9,
+        "avg_val": 185.31125,
+        "stddev_val": 126.583468,
+        "null_count": 0
+      },
+      "details": {
+        "column": "transaction_amount",
+        "statistics": {
+          "min_val": {
+            "file": 60.25,
+            "bq": 60.25,
+            "match": true
+          },
+          "max_val": {
+            "file": 420.9,
+            "bq": 420.9,
+            "match": true
+          },
+          "avg_val": {
+            "file": 185.31125,
+            "bq": 185.31125,
+            "match": true
+          },
+          "stddev_val": {
+            "file": 126.583468,
+            "bq": 126.583468,
+            "match": true
+          },
+          "null_count": {
+            "file": 0,
+            "bq": 0,
+            "match": true
+          }
+        },
+        "file_total_count": 8,
+        "bq_total_count": 8
+      },
+      "execution_time_ms": 1299.809
+    },
+    {
+      "test_name": "column_distribution_tax_amount",
+      "status": "PASS",
+      "expected": {
+        "min_val": 4.0,
+        "max_val": 35.0,
+        "avg_val": 14.43625,
+        "stddev_val": 10.224953,
+        "null_count": 0
+      },
+      "actual": {
+        "min_val": 4.0,
+        "max_val": 35.0,
+        "avg_val": 14.43625,
+        "stddev_val": 10.224953,
+        "null_count": 0
+      },
+      "details": {
+        "column": "tax_amount",
+        "statistics": {
+          "min_val": {
+            "file": 4.0,
+            "bq": 4.0,
+            "match": true
+          },
+          "max_val": {
+            "file": 35.0,
+            "bq": 35.0,
+            "match": true
+          },
+          "avg_val": {
+            "file": 14.43625,
+            "bq": 14.43625,
+            "match": true
+          },
+          "stddev_val": {
+            "file": 10.224953,
+            "bq": 10.224953,
+            "match": true
+          },
+          "null_count": {
+            "file": 0,
+            "bq": 0,
+            "match": true
+          }
+        },
+        "file_total_count": 8,
+        "bq_total_count": 8
+      },
+      "execution_time_ms": 1462.628
+    },
+    {
+      "test_name": "column_distribution_discount_percent",
+      "status": "PASS",
+      "expected": {
+        "min_val": 0.0,
+        "max_val": 15.0,
+        "avg_val": 6.0,
+        "stddev_val": 5.934163,
+        "null_count": 0
+      },
+      "actual": {
+        "min_val": 0.0,
+        "max_val": 15.0,
+        "avg_val": 6.0,
+        "stddev_val": 5.934163,
+        "null_count": 0
+      },
+      "details": {
+        "column": "discount_percent",
+        "statistics": {
+          "min_val": {
+            "file": 0.0,
+            "bq": 0.0,
+            "match": true
+          },
+          "max_val": {
+            "file": 15.0,
+            "bq": 15.0,
+            "match": true
+          },
+          "avg_val": {
+            "file": 6.0,
+            "bq": 6.0,
+            "match": true
+          },
+          "stddev_val": {
+            "file": 5.934163,
+            "bq": 5.934163,
+            "match": true
+          },
+          "null_count": {
+            "file": 0,
+            "bq": 0,
+            "match": true
+          }
+        },
+        "file_total_count": 8,
+        "bq_total_count": 8
+      },
+      "execution_time_ms": 1331.196
+    },
+    {
+      "test_name": "null_validation:transaction_id",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:transaction_uuid",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:customer_id",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:customer_email",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:country_code",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:transaction_amount",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:tax_amount",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:discount_percent",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:payment_method",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:transaction_status",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:is_fraud",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:is_first_purchase",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:product_ids",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:metadata_json",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:transaction_date",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:transaction_timestamp",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "null_validation:ingestion_timestamp",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "details": {
+        "file_null_count": 0,
+        "bq_null_count": 0,
+        "diff": 0
+      },
+      "execution_time_ms": 95.43
+    },
+    {
+      "test_name": "column_checksum:transaction_id",
+      "status": "PASS",
+      "expected": -7093878237544678735,
+      "actual": -884414381704565500,
+      "details": {
+        "file_column_hash": -7093878237544678735,
+        "bq_column_hash": -884414381704565500,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:transaction_uuid",
+      "status": "PASS",
+      "expected": -6828278989409905949,
+      "actual": -6023032291173606070,
+      "details": {
+        "file_column_hash": -6828278989409905949,
+        "bq_column_hash": -6023032291173606070,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:customer_id",
+      "status": "PASS",
+      "expected": 1262361525168346530,
+      "actual": -6354553270740198020,
+      "details": {
+        "file_column_hash": 1262361525168346530,
+        "bq_column_hash": -6354553270740198020,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:customer_email",
+      "status": "PASS",
+      "expected": 6734038935812708107,
+      "actual": -6772984747976517397,
+      "details": {
+        "file_column_hash": 6734038935812708107,
+        "bq_column_hash": -6772984747976517397,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:country_code",
+      "status": "PASS",
+      "expected": 7575689837928660920,
+      "actual": -1711374772889001035,
+      "details": {
+        "file_column_hash": 7575689837928660920,
+        "bq_column_hash": -1711374772889001035,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:transaction_amount",
+      "status": "PASS",
+      "expected": 1054894883563967531,
+      "actual": -1653826664953836757,
+      "details": {
+        "file_column_hash": 1054894883563967531,
+        "bq_column_hash": -1653826664953836757,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:tax_amount",
+      "status": "PASS",
+      "expected": 8508171055218820576,
+      "actual": -1902559793801832945,
+      "details": {
+        "file_column_hash": 8508171055218820576,
+        "bq_column_hash": -1902559793801832945,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:discount_percent",
+      "status": "PASS",
+      "expected": -4761810110776081854,
+      "actual": 2521612996289291955,
+      "details": {
+        "file_column_hash": -4761810110776081854,
+        "bq_column_hash": 2521612996289291955,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:payment_method",
+      "status": "PASS",
+      "expected": 2447153549680338860,
+      "actual": -7545109063466292941,
+      "details": {
+        "file_column_hash": 2447153549680338860,
+        "bq_column_hash": -7545109063466292941,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:transaction_status",
+      "status": "PASS",
+      "expected": -144624560793382621,
+      "actual": -3217131526704271244,
+      "details": {
+        "file_column_hash": -144624560793382621,
+        "bq_column_hash": -3217131526704271244,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:is_fraud",
+      "status": "PASS",
+      "expected": -8605689417237425914,
+      "actual": 6356105423213617031,
+      "details": {
+        "file_column_hash": -8605689417237425914,
+        "bq_column_hash": 6356105423213617031,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:product_ids",
+      "status": "PASS",
+      "expected": 8868556822075677459,
+      "actual": -8854826806158390484,
+      "details": {
+        "file_column_hash": 8868556822075677459,
+        "bq_column_hash": -8854826806158390484,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:metadata_json",
+      "status": "PASS",
+      "expected": 6926481336763138229,
+      "actual": -7497454076051735123,
+      "details": {
+        "file_column_hash": 6926481336763138229,
+        "bq_column_hash": -7497454076051735123,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:transaction_date",
+      "status": "PASS",
+      "expected": -542533893666462254,
+      "actual": 8744344735733879041,
+      "details": {
+        "file_column_hash": -542533893666462254,
+        "bq_column_hash": 8744344735733879041,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:transaction_timestamp",
+      "status": "PASS",
+      "expected": -4722695735499463717,
+      "actual": -4772109217374700086,
+      "details": {
+        "file_column_hash": -4722695735499463717,
+        "bq_column_hash": -4772109217374700086,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    },
+    {
+      "test_name": "column_checksum:ingestion_timestamp",
+      "status": "PASS",
+      "expected": -6563104792118891139,
+      "actual": -8470477715603337702,
+      "details": {
+        "file_column_hash": -6563104792118891139,
+        "bq_column_hash": -8470477715603337702,
+        "file_has_data": true,
+        "bq_has_data": true,
+        "note": "Hash algorithms differ (Python XOR vs BQ FARM_FINGERPRINT). PASS confirms both sides are non-zero (data present). Use hash_validation for full row-level integrity."
+      },
+      "execution_time_ms": 84.71
+    }
+  ]
+}
