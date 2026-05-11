@@ -211,32 +211,46 @@ function RunHistoryPage() {
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
                   <TableCell><Typography variant="caption" fontWeight={700}>Run ID</Typography></TableCell>
+                  <TableCell><Typography variant="caption" fontWeight={700}>Suite</Typography></TableCell>
                   <TableCell><Typography variant="caption" fontWeight={700}>Status</Typography></TableCell>
                   <TableCell><Typography variant="caption" fontWeight={700}>Started</Typography></TableCell>
                   <TableCell><Typography variant="caption" fontWeight={700}>Actions</Typography></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {runs.map((run) => (
-                  <TableRow key={run.run_id} hover>
-                    <TableCell>
-                      <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: 12 }}>
-                        {run.run_id}
-                      </Typography>
-                    </TableCell>
-                    <TableCell><StatusBadge status={(run.status ?? 'unknown').toUpperCase()} /></TableCell>
-                    <TableCell>
-                      <Typography variant="body2" fontSize={12} color="text.secondary">
-                        {run.created_at ? new Date(run.created_at).toLocaleString() : '—'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Button size="small" onClick={() => navigate(`/runs/${run.run_id}`)}>
-                        View Results
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {runs.map((run) => {
+                  const isCrossDb = run.suite_type === 'cross_db_validation'
+                  const suiteParam = isCrossDb ? '?suite=cross_db_validation' : ''
+                  return (
+                    <TableRow key={run.run_id} hover>
+                      <TableCell>
+                        <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: 12 }}>
+                          {run.run_id}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={isCrossDb ? 'Cross-DB' : 'GCP File Load'}
+                          size="small"
+                          variant="outlined"
+                          color={isCrossDb ? 'secondary' : 'primary'}
+                          sx={{ fontSize: 10 }}
+                        />
+                      </TableCell>
+                      <TableCell><StatusBadge status={(run.status ?? 'unknown').toUpperCase()} /></TableCell>
+                      <TableCell>
+                        <Typography variant="body2" fontSize={12} color="text.secondary">
+                          {run.started_at ? new Date(run.started_at).toLocaleString() : (run as ValidationRun).created_at ? new Date((run as ValidationRun).created_at).toLocaleString() : '—'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Button size="small" onClick={() => navigate(`/runs/${run.run_id}${suiteParam}`)}>
+                          View Results
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
             </Table>
           </TableContainer>
@@ -286,6 +300,7 @@ interface RunData {
   }
   created_at: string
   completed_at?: string
+  started_at?: string
 }
 
 function SingleRunPage({ runId, suiteType }: { runId: string; suiteType?: string | null }) {
@@ -297,6 +312,7 @@ function SingleRunPage({ runId, suiteType }: { runId: string; suiteType?: string
   const fetchResults = () => {
     setLoading(true)
     setError(null)
+    // Try generic endpoint first (works for both suites), fall back if needed
     const fetcher =
       suiteType === 'cross_db_validation'
         ? getGenericRunResults(runId)
@@ -313,7 +329,9 @@ function SingleRunPage({ runId, suiteType }: { runId: string; suiteType?: string
     ? Math.round(((data.summary?.passed ?? 0) / (data.summary?.total || 1)) * 100)
     : 0
 
-  const isCrossDb = suiteType === 'cross_db_validation'
+  // Determine suite type from URL param OR from the run data itself
+  const resolvedSuiteType = suiteType ?? data?.suite_type
+  const isCrossDb = resolvedSuiteType === 'cross_db_validation'
   const suiteLabel = isCrossDb ? '🔄 Cross DB Validation Results' : '🔍 Validation Results'
   const backRoute = isCrossDb ? '/cross-db-validation' : '/'
   const appBarBg = isCrossDb ? '#0d1117' : '#1565c0'
@@ -328,9 +346,9 @@ function SingleRunPage({ runId, suiteType }: { runId: string; suiteType?: string
           <Typography variant="h6" fontWeight={700} fontSize={16} sx={{ flex: 1 }}>
             {suiteLabel}
           </Typography>
-          {suiteType && (
+          {resolvedSuiteType && (
             <Chip
-              label={suiteType.replace(/_/g, ' ')}
+              label={resolvedSuiteType.replace(/_/g, ' ')}
               size="small"
               sx={{ bgcolor: 'rgba(255,255,255,0.15)', color: 'white', fontSize: 10, height: 20 }}
             />

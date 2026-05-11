@@ -37,6 +37,7 @@ export interface SaveConfigRequest {
   name: string;
   config: Record<string, unknown>;
   blocks?: unknown[];
+  config_id?: string;  // if provided, updates the existing config by this ID
 }
 
 export interface SaveConfigResponse {
@@ -89,6 +90,7 @@ export interface RunResult {
     message?: string;
   }>;
   created_at?: string;
+  started_at?: string;
   completed_at?: string;
   error?: string;
 }
@@ -105,7 +107,23 @@ export async function saveConfig(req: SaveConfigRequest): Promise<SaveConfigResp
   const isCrossDb = req.suite_type === "cross_db_validation";
 
   if (isCrossDb) {
-    // Use suite-aware generic endpoint
+    if (req.config_id) {
+      // UPDATE existing config via PUT /generic-configs/<config_id>
+      const resp = await request<Record<string, unknown>>(`/generic-configs/${req.config_id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          suite_type: req.suite_type,
+          name: req.name,
+          config: req.config,
+        }),
+      });
+      return {
+        config_id: (resp.config_id as string) || req.config_id,
+        name: (resp.name as string) || req.name,
+        suite_type: req.suite_type,
+      };
+    }
+    // CREATE new config via POST /generic-configs
     return request<SaveConfigResponse>("/generic-configs", {
       method: "POST",
       body: JSON.stringify({
@@ -224,6 +242,15 @@ export async function getGenericRunResults(runId: string): Promise<RunResult> {
  */
 export async function listRuns(): Promise<RunResult[]> {
   return request<RunResult[]>("/runs");
+}
+
+/**
+ * List runs filtered by suite type.
+ */
+export async function listSuiteRuns(suite_type: string, limit = 50): Promise<RunResult[]> {
+  return request<RunResult[]>(
+    `/runs?suite_type=${encodeURIComponent(suite_type)}&limit=${limit}`,
+  );
 }
 
 // ---------------------------------------------------------------------------

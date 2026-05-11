@@ -1,0 +1,1663 @@
+{
+  "run_id": "4711ee2e-e699-46a4-a444-fd5599f5c1ef",
+  "source_system": "bigquery:data-test-automation-489413.raw_file_loads.generic_file_load_test",
+  "target_system": "snowflake:TEST_DB.TEST_DEV.TEST_GENERIC_SIMPLE_CSV",
+  "overall_status": "FAIL",
+  "run_timestamp": "2026-03-28T17:17:48.727713+00:00",
+  "total_execution_time_ms": 150248.86,
+  "summary": {
+    "total": 78,
+    "passed": 57,
+    "failed": 20,
+    "errors": 0,
+    "skipped": 1,
+    "warned": 0
+  },
+  "results": [
+    {
+      "test_name": "schema_validation",
+      "status": "FAIL",
+      "execution_time_ms": 2317.55,
+      "details": {
+        "source_table": "data-test-automation-489413.raw_file_loads.generic_file_load_test",
+        "target_table": "TEST_DB.TEST_DEV.TEST_GENERIC_SIMPLE_CSV",
+        "source_column_count": 13,
+        "target_column_count": 13,
+        "common_columns": 0,
+        "missing_in_target": [
+          "active",
+          "amount",
+          "category",
+          "comment",
+          "country",
+          "email",
+          "event_date",
+          "event_timestamp",
+          "id",
+          "name",
+          "quantity",
+          "record_uuid",
+          "score"
+        ],
+        "extra_in_target": [
+          "ACTIVE",
+          "AMOUNT",
+          "CATEGORY",
+          "COMMENT",
+          "COUNTRY",
+          "EMAIL",
+          "EVENT_DATE",
+          "EVENT_TIMESTAMP",
+          "ID",
+          "NAME",
+          "QUANTITY",
+          "RECORD_UUID",
+          "SCORE"
+        ],
+        "type_mismatches": []
+      }
+    },
+    {
+      "test_name": "row_count_validation",
+      "status": "PASS",
+      "expected": 5,
+      "actual": 5,
+      "execution_time_ms": 1996.7,
+      "details": {
+        "source_count": 5,
+        "target_count": 5,
+        "delta": 0,
+        "delta_pct": 0.0
+      }
+    },
+    {
+      "test_name": "duplicate_row_validation:source",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1395.13,
+      "details": {
+        "table": "data-test-automation-489413.raw_file_loads.generic_file_load_test",
+        "key_columns": [
+          "id"
+        ],
+        "duplicate_groups": 0,
+        "sample": []
+      }
+    },
+    {
+      "test_name": "duplicate_row_validation:target",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 516.08,
+      "details": {
+        "table": "TEST_DB.TEST_DEV.TEST_GENERIC_SIMPLE_CSV",
+        "key_columns": [
+          "id"
+        ],
+        "duplicate_groups": 0,
+        "sample": []
+      }
+    },
+    {
+      "test_name": "primary_key_uniqueness_source",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1348.73,
+      "details": {
+        "table": "data-test-automation-489413.raw_file_loads.generic_file_load_test",
+        "primary_keys": [
+          "id"
+        ],
+        "duplicate_groups": 0,
+        "sample": []
+      }
+    },
+    {
+      "test_name": "primary_key_uniqueness_target",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 512.88,
+      "details": {
+        "table": "TEST_DB.TEST_DEV.TEST_GENERIC_SIMPLE_CSV",
+        "primary_keys": [
+          "id"
+        ],
+        "duplicate_groups": 0,
+        "sample": []
+      }
+    },
+    {
+      "test_name": "primary_key_null_check:source",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1419.76,
+      "details": {
+        "table": "data-test-automation-489413.raw_file_loads.generic_file_load_test",
+        "primary_keys": [
+          "id"
+        ],
+        "null_pk_rows": 0
+      }
+    },
+    {
+      "test_name": "primary_key_null_check:target",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 546.72,
+      "details": {
+        "table": "TEST_DB.TEST_DEV.TEST_GENERIC_SIMPLE_CSV",
+        "primary_keys": [
+          "id"
+        ],
+        "null_pk_rows": 0
+      }
+    },
+    {
+      "test_name": "primary_key_match_between_systems",
+      "status": "PASS",
+      "execution_time_ms": 1997.59,
+      "details": {
+        "primary_keys": [
+          "id"
+        ],
+        "only_in_source_count": 0,
+        "only_in_target_count": 0,
+        "only_in_source_sample": [],
+        "only_in_target_sample": []
+      }
+    },
+    {
+      "test_name": "source_minus_target",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1970.63,
+      "details": {
+        "missing_in_target_count": 0,
+        "sample": []
+      }
+    },
+    {
+      "test_name": "target_minus_source",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1991.81,
+      "details": {
+        "extra_in_target_count": 0,
+        "sample": []
+      }
+    },
+    {
+      "test_name": "symmetric_difference",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2089.85,
+      "details": {
+        "only_in_source_count": 0,
+        "only_in_target_count": 0,
+        "only_in_source_sample": [],
+        "only_in_target_sample": []
+      }
+    },
+    {
+      "test_name": "missing_row_detection",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1888.52,
+      "details": {
+        "missing_count": 0,
+        "sample_rows": []
+      }
+    },
+    {
+      "test_name": "aggregate_sum:amount",
+      "status": "PASS",
+      "expected": "831.6",
+      "actual": "831.60",
+      "execution_time_ms": 1999.24,
+      "details": {
+        "column": "amount",
+        "function": "sum",
+        "source_value": "831.6",
+        "target_value": "831.60"
+      }
+    },
+    {
+      "test_name": "aggregate_min:amount",
+      "status": "PASS",
+      "expected": "80.25",
+      "actual": "80.25",
+      "execution_time_ms": 2018.0,
+      "details": {
+        "column": "amount",
+        "function": "min",
+        "source_value": "80.25",
+        "target_value": "80.25"
+      }
+    },
+    {
+      "test_name": "aggregate_max:amount",
+      "status": "PASS",
+      "expected": "300.1",
+      "actual": "300.10",
+      "execution_time_ms": 1895.31,
+      "details": {
+        "column": "amount",
+        "function": "max",
+        "source_value": "300.1",
+        "target_value": "300.10"
+      }
+    },
+    {
+      "test_name": "aggregate_avg:amount",
+      "status": "PASS",
+      "expected": "166.32",
+      "actual": "166.32000000",
+      "execution_time_ms": 1839.7,
+      "details": {
+        "column": "amount",
+        "function": "avg",
+        "source_value": "166.32",
+        "target_value": "166.32000000"
+      }
+    },
+    {
+      "test_name": "aggregate_distinct_count:amount",
+      "status": "PASS",
+      "expected": 5,
+      "actual": 5,
+      "execution_time_ms": 2503.44,
+      "details": {
+        "column": "amount",
+        "function": "distinct_count",
+        "source_value": 5,
+        "target_value": 5
+      }
+    },
+    {
+      "test_name": "grouped_aggregate_validation:amount",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1961.18,
+      "details": {
+        "column": "amount",
+        "group_by": [
+          "category"
+        ],
+        "agg_func": "SUM",
+        "mismatch_count": 0,
+        "mismatches": []
+      }
+    },
+    {
+      "test_name": "aggregate_min:score",
+      "status": "PASS",
+      "expected": 0.5,
+      "actual": "0.50",
+      "execution_time_ms": 1991.7,
+      "details": {
+        "column": "score",
+        "function": "min",
+        "source_value": 0.5,
+        "target_value": "0.50"
+      }
+    },
+    {
+      "test_name": "aggregate_max:score",
+      "status": "PASS",
+      "expected": 0.95,
+      "actual": "0.95",
+      "execution_time_ms": 1889.62,
+      "details": {
+        "column": "score",
+        "function": "max",
+        "source_value": 0.95,
+        "target_value": "0.95"
+      }
+    },
+    {
+      "test_name": "aggregate_avg:score",
+      "status": "PASS",
+      "expected": 0.72,
+      "actual": "0.72000000",
+      "execution_time_ms": 1809.32,
+      "details": {
+        "column": "score",
+        "function": "avg",
+        "source_value": 0.72,
+        "target_value": "0.72000000"
+      }
+    },
+    {
+      "test_name": "aggregate_sum:quantity",
+      "status": "PASS",
+      "expected": 12,
+      "actual": 12,
+      "execution_time_ms": 1850.24,
+      "details": {
+        "column": "quantity",
+        "function": "sum",
+        "source_value": 12,
+        "target_value": 12
+      }
+    },
+    {
+      "test_name": "aggregate_min:quantity",
+      "status": "PASS",
+      "expected": 1,
+      "actual": 1,
+      "execution_time_ms": 1799.01,
+      "details": {
+        "column": "quantity",
+        "function": "min",
+        "source_value": 1,
+        "target_value": 1
+      }
+    },
+    {
+      "test_name": "aggregate_max:quantity",
+      "status": "PASS",
+      "expected": 4,
+      "actual": 4,
+      "execution_time_ms": 2659.88,
+      "details": {
+        "column": "quantity",
+        "function": "max",
+        "source_value": 4,
+        "target_value": 4
+      }
+    },
+    {
+      "test_name": "aggregate_avg:quantity",
+      "status": "PASS",
+      "expected": 2.4,
+      "actual": "2.400000",
+      "execution_time_ms": 2640.79,
+      "details": {
+        "column": "quantity",
+        "function": "avg",
+        "source_value": 2.4,
+        "target_value": "2.400000"
+      }
+    },
+    {
+      "test_name": "grouped_aggregate_validation:quantity",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1817.78,
+      "details": {
+        "column": "quantity",
+        "group_by": [
+          "category"
+        ],
+        "agg_func": "SUM",
+        "mismatch_count": 0,
+        "mismatches": []
+      }
+    },
+    {
+      "test_name": "table_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1854.39,
+      "details": {
+        "source_row_count": 5,
+        "target_row_count": 5,
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1830.84,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1878.28,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1977.18,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 2044.95,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1881.98,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1871.37,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1985.71,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 2361.05,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1852.55,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "column_hash_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 10,
+      "execution_time_ms": 1890.87,
+      "details": {
+        "columns": [],
+        "hashes_only_in_source": 5,
+        "hashes_only_in_target": 5,
+        "sample_only_in_source": [
+          "b'A\\xf6\\x0c\\xe5ae\\xeb\\x1d\\xb2\\xaeL\\x0f\\xfea\\xc8W'",
+          "b'JD\\xf9\\xf97\\x8fU\\xbdxPzZ/\\xe1o\\x1c'",
+          "b'\\xb5\\xbfL`\\xf7s\\xc52\\xdd\\xb9\\x90(\\xaa\\xdb\\xb6\\xc7'",
+          "b'\\xf0\\x9b\\x17N\\x95\\xa8\\xeb\\xe9\\tYV\\x98\\x14\\x8d\\xf5R'",
+          "b\"\\xf5}\\xf3\\x01\\x8e\\xf0\\xda\\x94!n\\xc4np\\x95'U\""
+        ],
+        "sample_only_in_target": [
+          "3dc8b3580e676cb434cb838440d2b94c",
+          "8877e6d0442e0395105f85c66523feaf",
+          "8dddc01def213b4aaf7df34d095912a1",
+          "a8a8f2ec68c4263307e5733a40bb3bcc",
+          "e215b669b49342eb7f622786f4093cbd"
+        ]
+      }
+    },
+    {
+      "test_name": "full_outer_join_mismatch",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 11,
+      "execution_time_ms": 1903.81,
+      "details": {
+        "only_in_source": 0,
+        "only_in_target": 0,
+        "value_mismatches": 11,
+        "sample_only_in_source": [],
+        "sample_only_in_target": [],
+        "sample_value_mismatches": [
+          {
+            "key": {
+              "id": "5"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-05 08:45:00+00:00",
+            "target": "2025-01-05 08:45:00"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "amount",
+            "source": "200",
+            "target": "200.00"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "score",
+            "source": "0.8",
+            "target": "0.80"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-02 11:30:00+00:00",
+            "target": "2025-01-02 11:30:00"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "amount",
+            "source": "300.1",
+            "target": "300.10"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "score",
+            "source": "0.5",
+            "target": "0.50"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-04 12:00:00+00:00",
+            "target": "2025-01-04 12:00:00"
+          },
+          {
+            "key": {
+              "id": "3"
+            },
+            "column": "score",
+            "source": "0.6",
+            "target": "0.60"
+          },
+          {
+            "key": {
+              "id": "3"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-03 09:20:00+00:00",
+            "target": "2025-01-03 09:20:00"
+          },
+          {
+            "key": {
+              "id": "1"
+            },
+            "column": "amount",
+            "source": "100.5",
+            "target": "100.50"
+          }
+        ]
+      }
+    },
+    {
+      "test_name": "random_sampling_validation",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 11,
+      "execution_time_ms": 1885.22,
+      "details": {
+        "sample_size": 5,
+        "missing_in_target": 0,
+        "value_mismatches": 11,
+        "sample_missing": [],
+        "sample_mismatches": [
+          {
+            "key": {
+              "id": "1"
+            },
+            "column": "amount",
+            "source": "100.5",
+            "target": "100.50"
+          },
+          {
+            "key": {
+              "id": "1"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-01 10:00:00+00:00",
+            "target": "2025-01-01 10:00:00"
+          },
+          {
+            "key": {
+              "id": "3"
+            },
+            "column": "score",
+            "source": "0.6",
+            "target": "0.60"
+          },
+          {
+            "key": {
+              "id": "3"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-03 09:20:00+00:00",
+            "target": "2025-01-03 09:20:00"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "amount",
+            "source": "200",
+            "target": "200.00"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "score",
+            "source": "0.8",
+            "target": "0.80"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-02 11:30:00+00:00",
+            "target": "2025-01-02 11:30:00"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "amount",
+            "source": "300.1",
+            "target": "300.10"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "score",
+            "source": "0.5",
+            "target": "0.50"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-04 12:00:00+00:00",
+            "target": "2025-01-04 12:00:00"
+          }
+        ]
+      }
+    },
+    {
+      "test_name": "stratified_sampling",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 11,
+      "execution_time_ms": 1837.06,
+      "details": {
+        "strata_column": "category",
+        "strata_count": 3,
+        "total_sampled": 5,
+        "total_missing": 0,
+        "total_mismatches": 11,
+        "strata_summary": [
+          {
+            "stratum": "B",
+            "sampled": 2,
+            "missing": 0,
+            "mismatches": 4
+          },
+          {
+            "stratum": "A",
+            "sampled": 2,
+            "missing": 0,
+            "mismatches": 4
+          },
+          {
+            "stratum": "C",
+            "sampled": 1,
+            "missing": 0,
+            "mismatches": 3
+          }
+        ],
+        "sample_missing": [],
+        "sample_mismatches": [
+          {
+            "key": {
+              "id": "5"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-05 08:45:00+00:00",
+            "target": "2025-01-05 08:45:00"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "amount",
+            "source": "200",
+            "target": "200.00"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "score",
+            "source": "0.8",
+            "target": "0.80"
+          },
+          {
+            "key": {
+              "id": "2"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-02 11:30:00+00:00",
+            "target": "2025-01-02 11:30:00"
+          },
+          {
+            "key": {
+              "id": "1"
+            },
+            "column": "amount",
+            "source": "100.5",
+            "target": "100.50"
+          },
+          {
+            "key": {
+              "id": "1"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-01 10:00:00+00:00",
+            "target": "2025-01-01 10:00:00"
+          },
+          {
+            "key": {
+              "id": "3"
+            },
+            "column": "score",
+            "source": "0.6",
+            "target": "0.60"
+          },
+          {
+            "key": {
+              "id": "3"
+            },
+            "column": "event_timestamp",
+            "source": "2025-01-03 09:20:00+00:00",
+            "target": "2025-01-03 09:20:00"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "amount",
+            "source": "300.1",
+            "target": "300.10"
+          },
+          {
+            "key": {
+              "id": "4"
+            },
+            "column": "score",
+            "source": "0.5",
+            "target": "0.50"
+          }
+        ]
+      }
+    },
+    {
+      "test_name": "column_distribution_validation:amount",
+      "status": "PASS",
+      "execution_time_ms": 1886.03,
+      "details": {
+        "column": "amount",
+        "statistics": {
+          "min_val": {
+            "source": 80.25,
+            "target": 80.25,
+            "match": true
+          },
+          "max_val": {
+            "source": 300.1,
+            "target": 300.1,
+            "match": true
+          },
+          "avg_val": {
+            "source": 166.32,
+            "target": 166.32,
+            "match": true
+          },
+          "stddev_val": {
+            "source": 88.05420631633675,
+            "target": 88.05420631633676,
+            "match": true
+          },
+          "null_count": {
+            "source": 0.0,
+            "target": 0.0,
+            "match": true
+          }
+        }
+      }
+    },
+    {
+      "test_name": "column_distribution_validation:score",
+      "status": "PASS",
+      "execution_time_ms": 1979.83,
+      "details": {
+        "column": "score",
+        "statistics": {
+          "min_val": {
+            "source": 0.5,
+            "target": 0.5,
+            "match": true
+          },
+          "max_val": {
+            "source": 0.95,
+            "target": 0.95,
+            "match": true
+          },
+          "avg_val": {
+            "source": 0.72,
+            "target": 0.72,
+            "match": true
+          },
+          "stddev_val": {
+            "source": 0.17535677916750184,
+            "target": 0.1753567791675018,
+            "match": true
+          },
+          "null_count": {
+            "source": 0.0,
+            "target": 0.0,
+            "match": true
+          }
+        }
+      }
+    },
+    {
+      "test_name": "column_distribution_validation:quantity",
+      "status": "PASS",
+      "execution_time_ms": 1952.78,
+      "details": {
+        "column": "quantity",
+        "statistics": {
+          "min_val": {
+            "source": 1.0,
+            "target": 1.0,
+            "match": true
+          },
+          "max_val": {
+            "source": 4.0,
+            "target": 4.0,
+            "match": true
+          },
+          "avg_val": {
+            "source": 2.4,
+            "target": 2.4,
+            "match": true
+          },
+          "stddev_val": {
+            "source": 1.140175425099138,
+            "target": 1.140175425099138,
+            "match": true
+          },
+          "null_count": {
+            "source": 0.0,
+            "target": 0.0,
+            "match": true
+          }
+        }
+      }
+    },
+    {
+      "test_name": "percentile_validation:amount",
+      "status": "FAIL",
+      "execution_time_ms": 1999.72,
+      "details": {
+        "column": "amount",
+        "percentiles": {
+          "p25": {
+            "source": 100.5,
+            "target": 100.5,
+            "match": true
+          },
+          "p50": {
+            "source": 150.75,
+            "target": 150.75,
+            "match": true
+          },
+          "p75": {
+            "source": 200.0,
+            "target": 200.0,
+            "match": true
+          },
+          "p90": {
+            "source": 300.1,
+            "target": 260.06,
+            "match": false
+          },
+          "p99": {
+            "source": 300.1,
+            "target": 296.096,
+            "match": true
+          }
+        }
+      }
+    },
+    {
+      "test_name": "percentile_validation:score",
+      "status": "FAIL",
+      "execution_time_ms": 1863.92,
+      "details": {
+        "column": "score",
+        "percentiles": {
+          "p25": {
+            "source": 0.6,
+            "target": 0.6,
+            "match": true
+          },
+          "p50": {
+            "source": 0.75,
+            "target": 0.75,
+            "match": true
+          },
+          "p75": {
+            "source": 0.8,
+            "target": 0.8,
+            "match": true
+          },
+          "p90": {
+            "source": 0.95,
+            "target": 0.89,
+            "match": false
+          },
+          "p99": {
+            "source": 0.95,
+            "target": 0.944,
+            "match": true
+          }
+        }
+      }
+    },
+    {
+      "test_name": "histogram_validation:amount",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 6,
+      "execution_time_ms": 1806.36,
+      "details": {
+        "column": "amount",
+        "top_n": 20,
+        "source_histogram": {
+          "150.75": 1,
+          "200": 1,
+          "80.25": 1,
+          "300.1": 1,
+          "100.5": 1
+        },
+        "target_histogram": {
+          "80.25": 1,
+          "150.75": 1,
+          "100.50": 1,
+          "300.10": 1,
+          "200.00": 1
+        },
+        "mismatches": [
+          {
+            "value": "300.10",
+            "source_count": 0,
+            "target_count": 1
+          },
+          {
+            "value": "200",
+            "source_count": 1,
+            "target_count": 0
+          },
+          {
+            "value": "200.00",
+            "source_count": 0,
+            "target_count": 1
+          },
+          {
+            "value": "100.5",
+            "source_count": 1,
+            "target_count": 0
+          },
+          {
+            "value": "100.50",
+            "source_count": 0,
+            "target_count": 1
+          },
+          {
+            "value": "300.1",
+            "source_count": 1,
+            "target_count": 0
+          }
+        ]
+      }
+    },
+    {
+      "test_name": "histogram_validation:quantity",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1920.1,
+      "details": {
+        "column": "quantity",
+        "top_n": 20,
+        "source_histogram": {
+          "2": 2,
+          "4": 1,
+          "1": 1,
+          "3": 1
+        },
+        "target_histogram": {
+          "2": 2,
+          "3": 1,
+          "4": 1,
+          "1": 1
+        },
+        "mismatches": []
+      }
+    },
+    {
+      "test_name": "null_validation:id",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1955.14,
+      "details": {
+        "column": "id",
+        "source_null_count": 0,
+        "target_null_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "null_validation:record_uuid",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1832.25,
+      "details": {
+        "column": "record_uuid",
+        "source_null_count": 0,
+        "target_null_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "null_validation:name",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1813.37,
+      "details": {
+        "column": "name",
+        "source_null_count": 0,
+        "target_null_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "null_validation:email",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1856.52,
+      "details": {
+        "column": "email",
+        "source_null_count": 0,
+        "target_null_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "null_validation:country",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1902.77,
+      "details": {
+        "column": "country",
+        "source_null_count": 0,
+        "target_null_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "null_validation:amount",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1830.76,
+      "details": {
+        "column": "amount",
+        "source_null_count": 0,
+        "target_null_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "null_ratio_validation:comment",
+      "status": "PASS",
+      "expected": 0.4,
+      "actual": 0.4,
+      "execution_time_ms": 1846.49,
+      "details": {
+        "column": "comment",
+        "source_null_ratio": 0.4,
+        "target_null_ratio": 0.4,
+        "tolerance": 0.01,
+        "diff": 0.0
+      }
+    },
+    {
+      "test_name": "null_ratio_validation:score",
+      "status": "PASS",
+      "expected": 0.0,
+      "actual": 0.0,
+      "execution_time_ms": 1998.31,
+      "details": {
+        "column": "score",
+        "source_null_ratio": 0.0,
+        "target_null_ratio": 0.0,
+        "tolerance": 0.01,
+        "diff": 0.0
+      }
+    },
+    {
+      "test_name": "empty_string_validation:name",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1812.04,
+      "details": {
+        "column": "name",
+        "source_empty_count": 0,
+        "target_empty_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "empty_string_validation:email",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1892.24,
+      "details": {
+        "column": "email",
+        "source_empty_count": 0,
+        "target_empty_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "empty_string_validation:country",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2153.84,
+      "details": {
+        "column": "country",
+        "source_empty_count": 0,
+        "target_empty_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "empty_string_validation:comment",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1854.13,
+      "details": {
+        "column": "comment",
+        "source_empty_count": 0,
+        "target_empty_count": 0,
+        "diff": 0
+      }
+    },
+    {
+      "test_name": "range_validation:amount",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2527.9,
+      "details": {
+        "column": "amount",
+        "min_val": null,
+        "max_val": null,
+        "source_violations": 0,
+        "target_violations": 0
+      }
+    },
+    {
+      "test_name": "range_validation:score",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1816.65,
+      "details": {
+        "column": "score",
+        "min_val": null,
+        "max_val": null,
+        "source_violations": 0,
+        "target_violations": 0
+      }
+    },
+    {
+      "test_name": "range_validation:quantity",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2049.61,
+      "details": {
+        "column": "quantity",
+        "min_val": null,
+        "max_val": null,
+        "source_violations": 0,
+        "target_violations": 0
+      }
+    },
+    {
+      "test_name": "non_negative_validation:amount",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2750.73,
+      "details": {
+        "column": "amount",
+        "source_negative_count": 0,
+        "target_negative_count": 0
+      }
+    },
+    {
+      "test_name": "non_negative_validation:score",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1896.63,
+      "details": {
+        "column": "score",
+        "source_negative_count": 0,
+        "target_negative_count": 0
+      }
+    },
+    {
+      "test_name": "non_negative_validation:quantity",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1910.35,
+      "details": {
+        "column": "quantity",
+        "source_negative_count": 0,
+        "target_negative_count": 0
+      }
+    },
+    {
+      "test_name": "threshold_validation:amount",
+      "status": "PASS",
+      "expected": 5.0,
+      "actual": 5.0,
+      "execution_time_ms": 2055.76,
+      "details": {
+        "column": "amount",
+        "aggregate": "COUNT",
+        "source_metric": 5.0,
+        "target_metric": 5.0,
+        "abs_diff": 0.0,
+        "threshold": 0
+      }
+    },
+    {
+      "test_name": "regex_validation:email",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1883.98,
+      "details": {
+        "column": "email",
+        "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+        "source_invalid_count": 0,
+        "target_invalid_count": 0
+      }
+    },
+    {
+      "test_name": "trim_whitespace_validation:name",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1824.21,
+      "details": {
+        "column": "name",
+        "source_whitespace_count": 0,
+        "target_whitespace_count": 0
+      }
+    },
+    {
+      "test_name": "trim_whitespace_validation:email",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2429.68,
+      "details": {
+        "column": "email",
+        "source_whitespace_count": 0,
+        "target_whitespace_count": 0
+      }
+    },
+    {
+      "test_name": "trim_whitespace_validation:country",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1945.27,
+      "details": {
+        "column": "country",
+        "source_whitespace_count": 0,
+        "target_whitespace_count": 0
+      }
+    },
+    {
+      "test_name": "trim_whitespace_validation:category",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2168.18,
+      "details": {
+        "column": "category",
+        "source_whitespace_count": 0,
+        "target_whitespace_count": 0
+      }
+    },
+    {
+      "test_name": "trim_whitespace_validation:comment",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 2148.54,
+      "details": {
+        "column": "comment",
+        "source_whitespace_count": 0,
+        "target_whitespace_count": 0
+      }
+    },
+    {
+      "test_name": "case_sensitivity_validation:country",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1913.86,
+      "details": {
+        "column": "country",
+        "case_mismatch_count": 0,
+        "case_mismatches": []
+      }
+    },
+    {
+      "test_name": "enum_validation:category",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "execution_time_ms": 1871.6,
+      "details": {
+        "column": "category",
+        "allowed_values": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "source_invalid_count": 0,
+        "target_invalid_count": 0
+      }
+    },
+    {
+      "test_name": "timestamp_precision_validation:event_timestamp",
+      "status": "FAIL",
+      "expected": {
+        "min": "2025-01-01 10:00:00+00",
+        "max": "2025-01-05 08:45:00+00"
+      },
+      "actual": {
+        "min": "2025-01-01 10:00:00.000",
+        "max": "2025-01-05 08:45:00.000"
+      },
+      "execution_time_ms": 2103.78,
+      "details": {
+        "column": "event_timestamp",
+        "precision": "second",
+        "source_min": "2025-01-01 10:00:00+00",
+        "source_max": "2025-01-05 08:45:00+00",
+        "target_min": "2025-01-01 10:00:00.000",
+        "target_max": "2025-01-05 08:45:00.000"
+      }
+    },
+    {
+      "test_name": "timezone_alignment_validation:event_timestamp",
+      "status": "FAIL",
+      "execution_time_ms": 1977.83,
+      "details": {
+        "column": "event_timestamp",
+        "source_timezone": "UTC",
+        "target_timezone": "UTC",
+        "source_min_utc": "2025-01-01 10:00:00+00",
+        "source_max_utc": "2025-01-05 08:45:00+00",
+        "source_row_count": 5,
+        "target_min_utc": "2025-01-01 10:00:00.000 -0800",
+        "target_max_utc": "2025-01-05 08:45:00.000 -0800",
+        "target_row_count": 5,
+        "min_match": false,
+        "max_match": false,
+        "count_match": true
+      }
+    },
+    {
+      "test_name": "date_range_validation:event_date",
+      "status": "SKIPPED",
+      "execution_time_ms": 0,
+      "details": {
+        "reason": "Neither min_date nor max_date specified"
+      }
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import SaveIcon from '@mui/icons-material/Save'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import CodeIcon from '@mui/icons-material/Code'
 import FolderOpenIcon from '@mui/icons-material/FolderOpen'
+import HistoryIcon from '@mui/icons-material/History'
 import {
   DndContext, PointerSensor, useSensor, useSensors, DragEndEvent,
 } from '@dnd-kit/core'
@@ -22,7 +23,7 @@ import { CrossDBConfigPropertiesPanel } from '../components/properties/CrossDBCo
 import { ValidationCanvas } from '../components/canvas/ValidationCanvas'
 import { useCrossDbStore, CrossDbCanvasBlock, CrossDbLayerType } from '../store/crossDbStore'
 import { crossDbConfigToYaml } from '../utils/crossDbYamlConverter'
-import { saveConfig, loadConfig, listGenericConfigs, runSuiteValidation, LoadConfigResponse } from '../services/api'
+import { saveConfig, loadConfig, listGenericConfigs, listSuiteRuns, runSuiteValidation, LoadConfigResponse, RunResult } from '../services/api'
 
 // ── Dark theme for the entire Cross DB builder page ───────────────────────────
 const darkTheme = createTheme({
@@ -74,11 +75,25 @@ export function CrossDBConfigBuilderPage() {
   const [loadingConfigs, setLoadingConfigs] = useState(false)
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
   const [saveNameInput, setSaveNameInput] = useState('')
+  const [currentConfigName, setCurrentConfigName] = useState('')
   const [running, setRunning] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [historyDialogOpen, setHistoryDialogOpen] = useState(false)
+  const [runHistory, setRunHistory] = useState<RunResult[]>([])
+  const [loadingHistory, setLoadingHistory] = useState(false)
 
   const showSnack = (msg: string, severity: 'success' | 'error' | 'info' = 'success') =>
     setSnack({ open: true, msg, severity })
+
+  // ── Fetch run history when history dialog opens ────────────────────────────
+  useEffect(() => {
+    if (!historyDialogOpen) return
+    setLoadingHistory(true)
+    listSuiteRuns('cross_db_validation', 50)
+      .then((list) => setRunHistory(list))
+      .catch(() => showSnack('Failed to load run history', 'error'))
+      .finally(() => setLoadingHistory(false))
+  }, [historyDialogOpen])
 
   // ── Fetch saved configs when load dialog opens ─────────────────────────────
   useEffect(() => {
@@ -128,8 +143,8 @@ export function CrossDBConfigBuilderPage() {
 
   const handleSaveClick = () => {
     if (canvasBlocks.length === 0) { showSnack('Nothing to save — add at least one validation layer', 'error'); return }
-    const existing = useCrossDbStore.getState().currentConfigId
-    setSaveNameInput(existing ? '' : '')
+    // Pre-populate with existing name when updating a loaded config
+    setSaveNameInput(currentConfigName || '')
     setSaveDialogOpen(true)
   }
 
@@ -139,12 +154,16 @@ export function CrossDBConfigBuilderPage() {
     setSaving(true)
     setSaveDialogOpen(false)
     try {
+      const existingId = useCrossDbStore.getState().currentConfigId
       const result = await saveConfig({
         suite_type: 'cross_db_validation',
         name,
         config: config as unknown as Record<string, unknown>,
+        // Pass config_id so the server upserts the existing record instead of creating a new one
+        ...(existingId ? { config_id: existingId } : {}),
       })
       setCurrentConfigId(result.config_id)
+      setCurrentConfigName(name)
       showSnack(`Saved as "${name}" (ID: ${result.config_id})`, 'success')
     } catch (err: unknown) {
       showSnack(`Save failed: ${err instanceof Error ? err.message : String(err)}`, 'error')
@@ -161,6 +180,7 @@ export function CrossDBConfigBuilderPage() {
         .map(([k]) => ({ id: `${k}-${Date.now()}`, type: k as CrossDbLayerType, label: k.replace(/_/g, ' ') }))
       loadStoreConfig(data.config as unknown as Parameters<typeof loadStoreConfig>[0], blocks)
       setCurrentConfigId(id)
+      setCurrentConfigName(meta.name)
       setLoadDialogOpen(false)
       showSnack(`Loaded "${meta.name}"`, 'success')
     } catch (err: unknown) {
@@ -194,6 +214,11 @@ export function CrossDBConfigBuilderPage() {
             <Tooltip title="View YAML">
               <IconButton size="small" color="inherit" onClick={() => setYamlOpen(true)}>
                 <CodeIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Run History">
+              <IconButton size="small" color="inherit" onClick={() => setHistoryDialogOpen(true)}>
+                <HistoryIcon fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title="Load Config">
@@ -300,6 +325,57 @@ export function CrossDBConfigBuilderPage() {
             >
               Save
             </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Run history dialog */}
+        <Dialog open={historyDialogOpen} onClose={() => setHistoryDialogOpen(false)} maxWidth="md" fullWidth>
+          <DialogTitle sx={{ fontSize: 14, fontWeight: 700 }}>Cross DB Validation — Run History</DialogTitle>
+          <DialogContent sx={{ p: 0 }}>
+            {loadingHistory ? (
+              <Box p={3} textAlign="center"><CircularProgress size={24} /></Box>
+            ) : runHistory.length === 0 ? (
+              <Box p={3} textAlign="center">
+                <Typography variant="body2" color="text.secondary">No validation runs found</Typography>
+              </Box>
+            ) : (
+              <List disablePadding>
+                {runHistory.map((run) => {
+                  const runId = run.run_id
+                  const status: string = (run as unknown as Record<string, unknown>).overall_status as string || run.status || 'UNKNOWN'
+                  const statusColor = status === 'PASS' ? '#3fb950' : status === 'FAIL' ? '#f85149' : status === 'ERROR' ? '#ff7b72' : '#8b949e'
+                  const ts = run.started_at || run.created_at || ''
+                  const summary = run.summary
+                  return (
+                    <ListItem key={runId} disablePadding divider>
+                      <ListItemButton onClick={() => { navigate(`/runs/${runId}?suite=cross_db_validation`); setHistoryDialogOpen(false) }}>
+                        <ListItemText
+                          primary={
+                            <Box display="flex" alignItems="center" gap={1}>
+                              <Chip label={status} size="small" sx={{ bgcolor: `${statusColor}22`, color: statusColor, fontSize: 10, height: 18, fontWeight: 700 }} />
+                              <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 13 }}>{run.config_name || runId}</Typography>
+                            </Box>
+                          }
+                          secondary={
+                            <Box display="flex" gap={2} mt={0.25}>
+                              <Typography variant="caption" color="text.secondary">{ts ? new Date(ts).toLocaleString() : ''}</Typography>
+                              {summary && (
+                                <Typography variant="caption" color="text.secondary">
+                                  {summary.total} tests · {summary.passed} passed · {summary.failed} failed
+                                </Typography>
+                              )}
+                            </Box>
+                          }
+                        />
+                      </ListItemButton>
+                    </ListItem>
+                  )
+                })}
+              </List>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button size="small" onClick={() => setHistoryDialogOpen(false)}>Close</Button>
           </DialogActions>
         </Dialog>
 

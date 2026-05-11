@@ -601,8 +601,35 @@ def save_generic_config():
 def load_generic_config(config_id: str):
     cfg = _pg_get_config(config_id)
     if cfg is None:
-        return jsonify({"error": f"Config '{config_id} ' not found"}), 404
+        return jsonify({"error": f"Config '{config_id}' not found"}), 404
     return jsonify(cfg)
+
+
+@app.route("/generic-configs/<config_id>", methods=["PUT"])
+def update_generic_config(config_id: str):
+    existing = _pg_get_config(config_id)
+    body = request.get_json(silent=True) or {}
+    suite_type = body.get("suite_type") or (existing or {}).get("suite_type") or SUITE_CROSSDB
+    name = (body.get("name") or (existing or {}).get("name") or "Unnamed Config").strip()
+    ui_config = body.get("config") or {}
+    blocks = body.get("blocks") if "blocks" in body else (existing or {}).get("blocks", [])
+    if not ui_config:
+        return jsonify({"error": "Request body must include 'config'"}), 400
+    yaml_dict = _normalise_config(ui_config, suite_type)
+    yaml_dict["name"] = name
+    yaml_text = yaml.dump(yaml_dict, default_flow_style=False, allow_unicode=True, sort_keys=False)
+    _pg_upsert_config(config_id, name, suite_type, yaml_dict, yaml_text, blocks)
+    saved = _pg_get_config(config_id)
+    if saved is None:
+        saved = {"config_id": config_id, "name": name, "suite_type": suite_type}
+    logger.info("Generic config updated: id=%s  suite=%s  name=%s", config_id, suite_type, name)
+    return jsonify(saved)
+
+
+@app.route("/generic-configs/<config_id>", methods=["DELETE"])
+def delete_generic_config(config_id: str):
+    _pg_delete_config(config_id)
+    return jsonify({"deleted": config_id})
 
 
 @app.route("/configs", methods=["GET"])
